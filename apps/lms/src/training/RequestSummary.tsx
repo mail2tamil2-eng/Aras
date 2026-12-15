@@ -1,5 +1,5 @@
 import { Avatar, Card, CardContent, CardHeader, CardTitle, FileIcon } from '@tamilarasan/aras-ui';
-import { formatDate, formatDateTime } from './format';
+import { formatDate, formatDateTime } from '../shared/format';
 import type { ActivityEntry, TrainingRequest } from './types';
 
 const ACTION_TEXT: Record<ActivityEntry['action'], string> = {

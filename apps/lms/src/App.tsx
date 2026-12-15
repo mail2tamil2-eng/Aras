@@ -1,4 +1,4 @@
-import { CalendarIcon, FileIcon, ToastProvider } from '@tamilarasan/aras-ui';
+import { CalendarIcon, CheckCircleIcon, FileIcon, ToastProvider } from '@tamilarasan/aras-ui';
 import { AppShell, EmptyState, type AppShellNavGroup } from '@tamilarasan/aras-patterns';
 import { useHashPath } from './router';
 import { AdminRequestDetailPage } from './training/AdminRequestDetailPage';
@@ -7,6 +7,13 @@ import { MyRequestDetailPage } from './training/MyRequestDetailPage';
 import { MyRequestsPage } from './training/MyRequestsPage';
 import { NewRequestPage } from './training/NewRequestPage';
 import { CURRENT_USER, TrainingStoreProvider, useTrainingStore } from './training/store';
+import { AdminSurveysPage } from './survey/AdminSurveysPage';
+import { MyResponsePage } from './survey/MyResponsePage';
+import { MySurveysPage } from './survey/MySurveysPage';
+import { SurveyBuilderPage } from './survey/SurveyBuilderPage';
+import { SurveyResultsPage } from './survey/SurveyResultsPage';
+import { SurveyStoreProvider, useMySurveys } from './survey/store';
+import { TakeSurveyPage } from './survey/TakeSurveyPage';
 
 function route(path: string) {
   let m: RegExpMatchArray | null;
@@ -16,6 +23,15 @@ function route(path: string) {
   if (path === '/training-requests') return { area: 'mine', page: <MyRequestsPage /> };
   if (path === '/training-requests/new') return { area: 'mine', page: <NewRequestPage /> };
   if ((m = path.match(/^\/training-requests\/([\w-]+)$/))) return { area: 'mine', page: <MyRequestDetailPage id={m[1]!} /> };
+  if (path === '/admin/surveys') return { area: 'admin-surveys', page: <AdminSurveysPage /> };
+  if (path === '/admin/surveys/new') return { area: 'admin-surveys', page: <SurveyBuilderPage key="new" /> };
+  if ((m = path.match(/^\/admin\/surveys\/([\w-]+)\/edit$/)))
+    return { area: 'admin-surveys', page: <SurveyBuilderPage key={m[1]} id={m[1]!} /> };
+  if ((m = path.match(/^\/admin\/surveys\/([\w-]+)$/))) return { area: 'admin-surveys', page: <SurveyResultsPage id={m[1]!} /> };
+  if (path === '/surveys') return { area: 'my-surveys', page: <MySurveysPage /> };
+  if ((m = path.match(/^\/surveys\/([\w-]+)\/take$/)))
+    return { area: 'my-surveys', page: <TakeSurveyPage key={m[1]} id={m[1]!} /> };
+  if ((m = path.match(/^\/surveys\/([\w-]+)\/response$/))) return { area: 'my-surveys', page: <MyResponsePage id={m[1]!} /> };
   return {
     area: 'none',
     page: (
@@ -35,12 +51,14 @@ function Shell() {
   const { area, page } = route(path);
   const pending = requests.filter((r) => r.status === 'pending').length;
   const needsReply = requests.filter((r) => r.status === 'needs-info').length;
+  const surveysToDo = useMySurveys().filter((m) => m.status === 'to-do' || m.status === 'in-progress').length;
 
   const nav: AppShellNavGroup[] = [
     {
       label: 'Learning',
       items: [
         { label: 'My requests', href: '#/training-requests', icon: <FileIcon />, current: area === 'mine', badge: needsReply },
+        { label: 'My surveys', href: '#/surveys', icon: <CheckCircleIcon />, current: area === 'my-surveys', badge: surveysToDo },
       ],
     },
     {
@@ -53,6 +71,7 @@ function Shell() {
           current: area === 'admin',
           badge: pending,
         },
+        { label: 'Surveys', href: '#/admin/surveys', icon: <FileIcon />, current: area === 'admin-surveys' },
       ],
     },
   ];
@@ -82,7 +101,9 @@ export function App() {
   return (
     <ToastProvider>
       <TrainingStoreProvider>
-        <Shell />
+        <SurveyStoreProvider>
+          <Shell />
+        </SurveyStoreProvider>
       </TrainingStoreProvider>
     </ToastProvider>
   );

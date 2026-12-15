@@ -18,3 +18,6 @@ export function useHashPath() {
 export const go = (path: string) => {
   window.location.hash = path;
 };
+
+/** Query string after the hash path, e.g. #/admin/surveys/new?template=TPL-1 */
+export const hashQuery = () => new URLSearchParams(window.location.hash.split('?')[1] ?? '');

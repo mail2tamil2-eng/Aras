@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Button, FileField, Form, FormActions, FormBody, FormHeader, Textarea, useToast } from '@tamilarasan/aras-ui';
 import { PageHeader } from '@tamilarasan/aras-patterns';
-import { Callout } from './Callout';
+import { Callout } from '../shared/Callout';
 import { DetailSkeleton, RequestNotFound } from './NotFound';
 import { ActivityLog, RequestDetails, submitterMeta } from './RequestSummary';
 import { StatusChip } from './StatusChip';

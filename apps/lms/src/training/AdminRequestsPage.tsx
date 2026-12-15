@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Button, DownloadIcon, Input, Select, Skeleton, Tabs, TabsContent, TabsList, TabsTrigger } from '@tamilarasan/aras-ui';
 import { DataTable, PageHeader, StatsCard, type DataTableColumn } from '@tamilarasan/aras-patterns';
 import { go } from '../router';
-import { formatDate, formatRange } from './format';
+import { formatDate, formatRange } from '../shared/format';
 import { StatusChip } from './StatusChip';
 import { useTrainingStore } from './store';
 import { STATUS_LABEL, type RequestStatus, type TrainingRequest } from './types';

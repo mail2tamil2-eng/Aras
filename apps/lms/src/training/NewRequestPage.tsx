@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Button, FileField, Form, FormActions, FormBody, FormRow, Input, Textarea, useToast } from '@tamilarasan/aras-ui';
 import { PageHeader } from '@tamilarasan/aras-patterns';
 import { go } from '../router';
-import { Callout } from './Callout';
+import { Callout } from '../shared/Callout';
 import { useTrainingStore } from './store';
 
 type Field = 'title' | 'purpose' | 'audience' | 'participants' | 'from' | 'to';
