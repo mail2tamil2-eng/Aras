@@ -155,6 +155,12 @@ export const LEARNER = {
     { name: 'Karthik Ravi', points: 910 },
   ],
   certificates: 7,
+  /** Days ago each certificate was earned. */
+  recentCertificates: [
+    { title: 'Facilitation skills', category: 'Training delivery', earned: -12 },
+    { title: 'Workplace safety basics', category: 'Compliance', earned: -27 },
+    { title: 'Coaching conversations', category: 'Leadership', earned: -43 },
+  ],
 };
 
 // ---- Trainer -----------------------------------------------------------------
@@ -164,10 +170,16 @@ export const TRAINER = {
   /** Classroom (ILT) hours this year: delivered against planned. */
   teachingHours: { delivered: 513, planned: 540 },
   sessions: { completed: 18, upcoming: 6 },
-  /** Days ago each certificate was earned. */
-  recentCertificates: [
-    { title: 'Facilitation skills', category: 'Training delivery', earned: -12 },
-    { title: 'Workplace safety basics', category: 'Compliance', earned: -27 },
-    { title: 'Coaching conversations', category: 'Leadership', earned: -43 },
-  ],
 };
+
+// ---- Manager -----------------------------------------------------------------
+
+/** Sample team for the manager dashboard: assigned courses, done, overdue. */
+export const TEAM = [
+  { name: 'Tony Mathew', assigned: 12, done: 11, overdue: 0 },
+  { name: 'Steve Paul', assigned: 10, done: 7, overdue: 0 },
+  { name: 'Logesh Kumar', assigned: 11, done: 6, overdue: 1 },
+  { name: 'Anita Joseph', assigned: 9, done: 4, overdue: 2 },
+  { name: 'Karthik Ravi', assigned: 12, done: 5, overdue: 0 },
+  { name: 'Meena Suresh', assigned: 8, done: 2, overdue: 3 },
+];

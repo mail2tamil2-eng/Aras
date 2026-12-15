@@ -139,7 +139,7 @@ export function ResumeCard() {
 export function DueSoonCard() {
   const { dueSoon } = LEARNER;
   return (
-    <div id="due-soon" className="scroll-mt-20">
+    <div id="due-soon" className="h-full scroll-mt-20">
       <DashCard title="Courses due soon" description="Finish these in the next 7 days" className="h-full">
         <ul className="flex flex-1 flex-col gap-[var(--aras-space-xs)]">
           {dueSoon.map((c) => {
@@ -170,5 +170,37 @@ export function DueSoonCard() {
         </ul>
       </DashCard>
     </div>
+  );
+}
+
+const daysAgo = (d: number) => {
+  const date = new Date();
+  date.setDate(date.getDate() + d);
+  return date;
+};
+
+/** The three most recent certificates and the total earned. */
+export function CertificatesCard({ className = 'flex-1' }: { className?: string }) {
+  const { recentCertificates, certificates } = LEARNER;
+  return (
+    <DashCard title="Certificates" description={`${certificates} earned so far`} className={className}>
+      <ul className="flex flex-1 flex-col justify-around gap-[var(--aras-space-xs)]">
+        {recentCertificates.map((c) => (
+          <li key={c.title} className="flex items-center gap-[var(--aras-space-sm)]">
+            <span
+              aria-hidden="true"
+              className="flex size-9 shrink-0 items-center justify-center rounded-control bg-tint-amber text-warning-fg [&>svg]:size-4"
+            >
+              <SparkleIcon />
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate text-small font-semibold text-fg">{c.title}</span>
+              <span className="text-caption text-fg-secondary">{c.category}</span>
+            </span>
+            <span className="shrink-0 text-caption text-fg-secondary">{dateFmt.format(daysAgo(c.earned))}</span>
+          </li>
+        ))}
+      </ul>
+    </DashCard>
   );
 }

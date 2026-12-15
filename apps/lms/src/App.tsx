@@ -6,12 +6,14 @@ import {
   LayoutGridIcon,
   QuoteIcon,
   ToastProvider,
+  TrendUpIcon,
   UserIcon,
 } from '@tamilarasan/aras-ui';
 import { AppShell, EmptyState, type AppShellNavGroup } from '@tamilarasan/aras-patterns';
 import { AdminDashboardPage } from './dashboard/AdminDashboardPage';
 import { LearnerHomePage } from './dashboard/LearnerHomePage';
 import { TrainerDashboardPage } from './dashboard/TrainerDashboardPage';
+import { ManagerDashboardPage } from './dashboard/ManagerDashboardPage';
 import { useHashPath } from './router';
 import { AdminRequestDetailPage } from './training/AdminRequestDetailPage';
 import { AdminRequestsPage } from './training/AdminRequestsPage';
@@ -31,6 +33,7 @@ function route(path: string) {
   let m: RegExpMatchArray | null;
   if (path === '/' || path === '/admin') return { area: 'admin-dashboard', page: <AdminDashboardPage /> };
   if (path === '/home') return { area: 'home', page: <LearnerHomePage /> };
+  if (path === '/manager') return { area: 'manager', page: <ManagerDashboardPage /> };
   if (path === '/trainer') return { area: 'trainer', page: <TrainerDashboardPage /> };
   if (path === '/admin/training-requests') return { area: 'admin', page: <AdminRequestsPage /> };
   if ((m = path.match(/^\/admin\/training-requests\/([\w-]+)$/)))
@@ -78,8 +81,11 @@ function Shell() {
       ],
     },
     {
-      label: 'Teaching',
-      items: [{ label: 'Trainer dashboard', href: '#/trainer', icon: <UserIcon />, current: area === 'trainer' }],
+      label: 'Teams',
+      items: [
+        { label: 'Trainer dashboard', href: '#/trainer', icon: <UserIcon />, current: area === 'trainer' },
+        { label: 'Manager dashboard', href: '#/manager', icon: <TrendUpIcon />, current: area === 'manager' },
+      ],
     },
     {
       label: 'Admin',
