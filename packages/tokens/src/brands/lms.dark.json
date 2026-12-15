@@ -2,21 +2,52 @@
   "color": {
     "$type": "color",
     "text": {
-      "link": { "$value": "{palette.indigo.300}" }
+      "link": {
+        "$value": "{palette.cobalt.300}"
+      }
     },
     "border": {
-      "focus": { "$value": "{palette.indigo.400}" }
+      "focus": {
+        "$value": "{palette.cobalt.400}"
+      }
     },
     "action": {
       "primary": {
-        "bg": { "$value": "{palette.indigo.300}" },
-        "bg-hover": { "$value": "{palette.indigo.200}" },
-        "fg": { "$value": "{palette.gray.950}" }
+        "bg": {
+          "$value": "{palette.cobalt.300}"
+        },
+        "bg-hover": {
+          "$value": "{palette.cobalt.200}"
+        },
+        "fg": {
+          "$value": "{palette.gray.950}"
+        }
       }
     },
     "brand": {
-      "subtle": { "$value": "{palette.indigo.950}" },
-      "fg": { "$value": "{palette.indigo.300}" }
+      "subtle": {
+        "$value": "{palette.navy.950}"
+      },
+      "fg": {
+        "$value": "{palette.navy.200}"
+      }
+    },
+    "shell": {
+      "bg": {
+        "$value": "{palette.navy.950}"
+      },
+      "fg": {
+        "$value": "{palette.gray.50}"
+      },
+      "fg-muted": {
+        "$value": "{palette.navy.300}"
+      },
+      "item-hover-bg": {
+        "$value": "{palette.navy.900}"
+      },
+      "item-active-bg": {
+        "$value": "{palette.navy.800}"
+      }
     }
   }
 }

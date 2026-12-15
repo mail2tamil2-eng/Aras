@@ -56,6 +56,13 @@
   --color-brand-subtle: var(--aras-color-brand-subtle);
   --color-brand: var(--aras-color-brand-fg);
 
+  /* App shell (sidebar, top bar) */
+  --color-shell: var(--aras-color-shell-bg);
+  --color-on-shell: var(--aras-color-shell-fg);
+  --color-on-shell-muted: var(--aras-color-shell-fg-muted);
+  --color-shell-hover: var(--aras-color-shell-item-hover-bg);
+  --color-shell-active: var(--aras-color-shell-item-active-bg);
+
   /* Status */
   --color-success-fg: var(--aras-color-status-success-fg);
   --color-success-bg: var(--aras-color-status-success-bg);

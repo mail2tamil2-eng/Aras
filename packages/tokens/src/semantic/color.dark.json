@@ -63,6 +63,13 @@
         "bg": { "$value": "{palette.blue.950}" },
         "border": { "$value": "{palette.blue.500}" }
       }
+    },
+    "shell": {
+      "bg": { "$value": "{palette.gray.950}", "$description": "App shell: sidebar and top bar" },
+      "fg": { "$value": "{palette.gray.50}", "$description": "Text and icons on the shell" },
+      "fg-muted": { "$value": "{palette.gray.400}", "$description": "Section labels and inactive items on the shell" },
+      "item-hover-bg": { "$value": "{palette.gray.900}" },
+      "item-active-bg": { "$value": "{palette.gray.800}", "$description": "Current page in the sidebar" }
     }
   }
 }

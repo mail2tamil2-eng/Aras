@@ -2,21 +2,52 @@
   "color": {
     "$type": "color",
     "text": {
-      "link": { "$value": "{palette.indigo.700}" }
+      "link": {
+        "$value": "{palette.cobalt.700}"
+      }
     },
     "border": {
-      "focus": { "$value": "{palette.indigo.600}" }
+      "focus": {
+        "$value": "{palette.cobalt.600}"
+      }
     },
     "action": {
       "primary": {
-        "bg": { "$value": "{palette.indigo.600}" },
-        "bg-hover": { "$value": "{palette.indigo.700}" },
-        "fg": { "$value": "{palette.white}" }
+        "bg": {
+          "$value": "{palette.cobalt.600}"
+        },
+        "bg-hover": {
+          "$value": "{palette.cobalt.700}"
+        },
+        "fg": {
+          "$value": "{palette.white}"
+        }
       }
     },
     "brand": {
-      "subtle": { "$value": "{palette.indigo.50}" },
-      "fg": { "$value": "{palette.indigo.700}" }
+      "subtle": {
+        "$value": "{palette.cobalt.50}"
+      },
+      "fg": {
+        "$value": "{palette.navy.800}"
+      }
+    },
+    "shell": {
+      "bg": {
+        "$value": "{palette.navy.800}"
+      },
+      "fg": {
+        "$value": "{palette.white}"
+      },
+      "fg-muted": {
+        "$value": "{palette.navy.200}"
+      },
+      "item-hover-bg": {
+        "$value": "{palette.navy.700}"
+      },
+      "item-active-bg": {
+        "$value": "{palette.navy.600}"
+      }
     }
   }
 }
