@@ -925,6 +925,37 @@
       ]
     },
     {
+      "name": "AppShell",
+      "kind": "pattern",
+      "package": "@tamilarasan/aras-patterns",
+      "import": "import { AppShell } from '@tamilarasan/aras-patterns';",
+      "status": "beta",
+      "description": "Frame for every product module: sidebar in the brand shell colour, top bar with notifications and account menu, and the page.",
+      "props": {
+        "logo": "ReactNode",
+        "productName": "string",
+        "nav": "{ label?, items: { label, href, icon?, current?, badge? }[] }[]",
+        "user": "{ name, role?, src? }",
+        "accountItems": "{ label, onSelect?, intent? }[]",
+        "notificationCount": "number",
+        "onNotificationsClick": "() => void",
+        "topBarActions": "ReactNode",
+        "sidebarFooter": "ReactNode",
+        "children": "ReactNode"
+      },
+      "a11y": [
+        "Skip to main content link",
+        "nav aria-label=\"Main\"",
+        "aria-current=\"page\" on the current item",
+        "Sidebar becomes a Sheet below lg"
+      ],
+      "doNot": [
+        "Use a dark logo on the shell colour",
+        "More than one AppShell per page",
+        "Put the page h1 anywhere but a PageHeader inside children"
+      ]
+    },
+    {
       "name": "PageHeader",
       "kind": "pattern",
       "package": "@tamilarasan/aras-patterns",

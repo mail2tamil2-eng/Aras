@@ -1,6 +1,7 @@
 // ARAS patterns. Add every new pattern here and in /registry/components.json.
 
 // Product patterns
+export { AppShell, type AppShellProps, type AppShellNavGroup, type AppShellNavItem } from './AppShell/AppShell';
 export { EmptyState, type EmptyStateProps } from './EmptyState/EmptyState';
 export { PageHeader, type PageHeaderProps } from './PageHeader/PageHeader';
 export { StatsCard, type StatsCardProps } from './StatsCard/StatsCard';
