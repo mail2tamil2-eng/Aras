@@ -156,3 +156,18 @@ export const LEARNER = {
   ],
   certificates: 7,
 };
+
+// ---- Trainer -----------------------------------------------------------------
+
+/** Sample numbers from the Figma trainer dashboard. */
+export const TRAINER = {
+  /** Classroom (ILT) hours this year: delivered against planned. */
+  teachingHours: { delivered: 513, planned: 540 },
+  sessions: { completed: 18, upcoming: 6 },
+  /** Days ago each certificate was earned. */
+  recentCertificates: [
+    { title: 'Facilitation skills', category: 'Training delivery', earned: -12 },
+    { title: 'Workplace safety basics', category: 'Compliance', earned: -27 },
+    { title: 'Coaching conversations', category: 'Leadership', earned: -43 },
+  ],
+};
