@@ -81,6 +81,8 @@ export interface AppShellProps {
   /** Start collapsed when nothing is stored yet. Default false. */
   defaultCollapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
+  /** Page width. `contained` caps content at 80rem and centres it; `full` uses the whole space (dashboards, wide tables). Default `contained`. */
+  contentWidth?: 'contained' | 'full';
   children: React.ReactNode;
   className?: string;
 }
@@ -336,6 +338,7 @@ export function AppShell({
   collapsible = true,
   defaultCollapsed = false,
   onCollapsedChange,
+  contentWidth = 'contained',
   children,
   className,
 }: AppShellProps) {
@@ -415,7 +418,12 @@ export function AppShell({
             </header>
 
             <main id="aras-main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
-              <div className="mx-auto flex w-full max-w-7xl flex-col gap-[var(--aras-space-lg)] p-[var(--aras-space-md)] sm:p-[var(--aras-space-lg)] lg:px-[var(--aras-space-xl)] lg:py-[var(--aras-space-xl)]">
+              <div
+                className={cn(
+                  'mx-auto flex w-full flex-col gap-[var(--aras-space-lg)] p-[var(--aras-space-md)] sm:p-[var(--aras-space-lg)] lg:px-[var(--aras-space-xl)] lg:py-[var(--aras-space-xl)]',
+                  contentWidth === 'contained' && 'max-w-7xl',
+                )}
+              >
                 {children}
               </div>
             </main>

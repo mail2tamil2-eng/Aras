@@ -224,6 +224,9 @@ export const LongLabels: Story = {
 
 export const BaseBrand: Story = { parameters: { brand: 'base' } };
 
+/** Content fills the whole width beside the sidebar, for dashboards and wide tables. */
+export const FullWidth: Story = { args: { contentWidth: 'full' } };
+
 /** The icon rail. Hover or focus a link to see its name; the dot means the item has a count. */
 export const Collapsed: Story = {
   args: { defaultCollapsed: true },

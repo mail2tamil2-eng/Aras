@@ -118,6 +118,7 @@ function Shell() {
       nav={nav}
       user={{ name: CURRENT_USER.name, email: CURRENT_USER.email, role: CURRENT_USER.role }}
       sidebarNote="Demo with sample data"
+      contentWidth="full"
     >
       {page}
     </AppShell>
