@@ -12,6 +12,9 @@ import {
   DropdownMenuTrigger,
   MenuIcon,
   PanelLeftIcon,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
   Sheet,
   SheetContent,
   SheetTitle,
@@ -70,8 +73,12 @@ export interface AppShellProps {
   accountItems?: { label: string; onSelect?: () => void; intent?: 'default' | 'danger' }[];
   notificationCount?: number;
   onNotificationsClick?: () => void;
-  /** Controls on the right of the top bar, before notifications (e.g. search, help). */
+  /** Controls on the right of the top bar, before notifications (e.g. help). */
   topBarActions?: React.ReactNode;
+  /** Left side of the top bar on large screens, e.g. a search or command-menu button. */
+  topBarStart?: React.ReactNode;
+  /** Content of the notifications panel. When set, the bell opens it in a popover. */
+  notificationsPanel?: React.ReactNode;
   /** Links at the bottom of the sidebar, e.g. Help and Settings. */
   footerNav?: AppShellNavItem[];
   /** Small text under the footer links, e.g. a version or "Sample data". Hidden when collapsed. */
@@ -331,6 +338,8 @@ export function AppShell({
   notificationCount = 0,
   onNotificationsClick,
   topBarActions,
+  topBarStart,
+  notificationsPanel,
   footerNav,
   sidebarNote,
   collapsible = true,
@@ -343,6 +352,20 @@ export function AppShell({
   const [stored, toggle] = useCollapsed(defaultCollapsed, onCollapsedChange);
   const collapsed = collapsible && stored;
   const sidebarProps = { logo, productName, workspace, nav, footerNav, sidebarNote };
+  const bellButton = (
+    <Button
+      variant="tertiary"
+      size="icon-sm"
+      onClick={onNotificationsClick}
+      aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : 'Notifications'}
+      className="relative text-fg-secondary hover:text-fg"
+    >
+      <BellIcon className="size-5" />
+      {notificationCount > 0 && (
+        <span className="absolute right-1.5 top-1.5 size-2 rounded-pill bg-danger ring-2 ring-surface" aria-hidden="true" />
+      )}
+    </Button>
+  );
 
   return (
     <TooltipProvider>
@@ -389,23 +412,19 @@ export function AppShell({
                 <span className="flex shrink-0">{logo}</span>
                 <span className="truncate text-small font-semibold text-fg">{productName}</span>
               </span>
+              {topBarStart && <div className="hidden min-w-0 flex-1 lg:flex">{topBarStart}</div>}
               <div className="ml-auto flex items-center gap-[var(--aras-space-xs)]">
                 {topBarActions}
-                <Button
-                  variant="tertiary"
-                  size="icon-sm"
-                  onClick={onNotificationsClick}
-                  aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : 'Notifications'}
-                  className="relative text-fg-secondary hover:text-fg"
-                >
-                  <BellIcon className="size-5" />
-                  {notificationCount > 0 && (
-                    <span
-                      className="absolute right-1.5 top-1.5 size-2 rounded-pill bg-danger ring-2 ring-surface"
-                      aria-hidden="true"
-                    />
-                  )}
-                </Button>
+                {notificationsPanel ? (
+                  <Popover>
+                    <PopoverTrigger asChild>{bellButton}</PopoverTrigger>
+                    <PopoverContent wide align="end" arrow={false} className="p-0">
+                      {notificationsPanel}
+                    </PopoverContent>
+                  </Popover>
+                ) : (
+                  bellButton
+                )}
                 <span
                   aria-hidden="true"
                   className="mx-[var(--aras-space-2xs)] hidden h-6 border-l border-shell-border sm:block"

@@ -25,17 +25,28 @@ export interface ActivityPoint {
   completions: number;
 }
 
-export function activity(period: Period): ActivityPoint[] {
-  const days = Number(period);
-  const r = rng(days * 97);
+function days(count: number, seed: number): ActivityPoint[] {
+  const r = rng(seed);
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  return Array.from({ length: days }, (_, i) => {
-    const date = new Date(today.getTime() - (days - 1 - i) * 86_400_000);
+  return Array.from({ length: count }, (_, i) => {
+    const date = new Date(today.getTime() - (count - 1 - i) * 86_400_000);
     const weekend = date.getDay() === 0 || date.getDay() === 6;
     const logins = Math.round((weekend ? 18 : 42) + r() * 22);
     return { date, logins, completions: Math.round(logins * (0.35 + r() * 0.25)) };
   });
+}
+
+/** Daily activity for the period. */
+export function activity(period: Period): ActivityPoint[] {
+  return compare(period).current;
+}
+
+/** The period and the one before it, to show change. */
+export function compare(period: Period) {
+  const n = Number(period);
+  const all = days(n * 2, n * 97);
+  return { current: all.slice(n), previous: all.slice(0, n) };
 }
 
 /** Hours per learner, split by format, for the chosen period. */
@@ -135,3 +146,159 @@ export const LEARNER = {
   ],
   certificates: 7,
 };
+
+// ---- Admin v2 -----------------------------------------------------------------
+
+export type CourseFormat = 'E-learning' | 'Classroom' | 'Virtual';
+export interface Course {
+  id: string;
+  title: string;
+  category: string;
+  format: CourseFormat;
+  owner: string;
+  mandatory: boolean;
+  completed: number;
+  inProgress: number;
+  notStarted: number;
+  /** New enrolments in the last 7 days; longer periods scale from this. */
+  weekly: number;
+  /** New enrolments in the 7 days before that. */
+  weeklyBefore: number;
+}
+
+export const COURSES: Course[] = [
+  {
+    id: 'C-104',
+    title: 'Cybersecurity fundamentals',
+    category: 'Compliance',
+    format: 'E-learning',
+    owner: 'Anitha Krishnan',
+    mandatory: true,
+    completed: 268,
+    inProgress: 97,
+    notStarted: 47,
+    weekly: 86,
+    weeklyBefore: 61,
+  },
+  {
+    id: 'C-117',
+    title: 'Data analytics with Python',
+    category: 'Technical',
+    format: 'Virtual',
+    owner: 'Vignesh Rao',
+    mandatory: false,
+    completed: 74,
+    inProgress: 88,
+    notStarted: 21,
+    weekly: 67,
+    weeklyBefore: 70,
+  },
+  {
+    id: 'C-122',
+    title: 'Leadership excellence',
+    category: 'Leadership',
+    format: 'Classroom',
+    owner: 'Karthik Subramanian',
+    mandatory: false,
+    completed: 41,
+    inProgress: 26,
+    notStarted: 12,
+    weekly: 52,
+    weeklyBefore: 38,
+  },
+  {
+    id: 'C-131',
+    title: 'Cloud infrastructure 101',
+    category: 'Technical',
+    format: 'E-learning',
+    owner: 'Gokul Menon',
+    mandatory: false,
+    completed: 59,
+    inProgress: 64,
+    notStarted: 33,
+    weekly: 43,
+    weeklyBefore: 49,
+  },
+  {
+    id: 'C-098',
+    title: 'Compliance and ethics',
+    category: 'Compliance',
+    format: 'E-learning',
+    owner: 'Deepa Chandran',
+    mandatory: true,
+    completed: 351,
+    inProgress: 42,
+    notStarted: 66,
+    weekly: 31,
+    weeklyBefore: 29,
+  },
+  {
+    id: 'C-140',
+    title: 'Customer conversations',
+    category: 'Sales',
+    format: 'Virtual',
+    owner: 'Ishwarya Sekar',
+    mandatory: false,
+    completed: 18,
+    inProgress: 35,
+    notStarted: 9,
+    weekly: 24,
+    weeklyBefore: 12,
+  },
+];
+
+const PERIOD_SCALE: Record<Period, number> = { '7': 1, '14': 1.8, '28': 3.4 };
+export const newEnrolments = (c: Course, period: Period) => ({
+  now: Math.round(c.weekly * PERIOD_SCALE[period]),
+  before: Math.round(c.weeklyBefore * PERIOD_SCALE[period]),
+});
+
+/** Share of assigned courses completed, by department. */
+export const DEPARTMENT_COMPLETION = [
+  { department: 'Learning and development', percent: 91 },
+  { department: 'Human resources', percent: 84 },
+  { department: 'Finance', percent: 77 },
+  { department: 'Engineering', percent: 68 },
+  { department: 'Design', percent: 64 },
+  { department: 'Product', percent: 59 },
+  { department: 'Sales', percent: 42 },
+];
+
+export interface FeedItem {
+  id: string;
+  who: string;
+  verb: 'completed' | 'enrolled in' | 'earned a certificate for' | 'started';
+  what: string;
+  at: Date;
+}
+
+const FEED_PEOPLE = [
+  'Arun Kumar',
+  'Meena Iyer',
+  'Divya Natarajan',
+  'Suresh Babu',
+  'Lakshmi Prasad',
+  'Harish Venkat',
+  'Kavya Shankar',
+  'Bala Murugan',
+  'Revathi Mohan',
+  'Nandhini Ravi',
+];
+const VERBS: FeedItem['verb'][] = ['completed', 'enrolled in', 'started', 'completed', 'earned a certificate for', 'enrolled in'];
+
+/** Recent learner activity. `step` makes the next item for the live feed. */
+export function feedItem(step: number, at: Date): FeedItem {
+  const r = rng(step * 31 + 7);
+  r();
+  return {
+    id: `f${step}`,
+    who: FEED_PEOPLE[Math.floor(r() * FEED_PEOPLE.length)]!,
+    verb: VERBS[Math.floor(r() * VERBS.length)]!,
+    what: COURSES[Math.floor(r() * COURSES.length)]!.title,
+    at,
+  };
+}
+
+export function initialFeed(now = Date.now()): FeedItem[] {
+  return [3, 9, 17, 34, 52].map((min, i) => feedItem(100 - i, new Date(now - min * 60_000)));
+}

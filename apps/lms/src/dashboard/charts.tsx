@@ -1,8 +1,9 @@
 import * as React from 'react';
-import { cn } from '@tamilarasan/aras-ui';
+import { TrendDownIcon, TrendUpIcon, cn } from '@tamilarasan/aras-ui';
 
 /*
- * TODO(aras): candidate components. Small chart parts for dashboards: LineChart, BarList and SegmentedBar.
+ * TODO(aras): candidate components. Small chart parts for dashboards: LineChart, BarList, SegmentedBar,
+ * Sparkline and Delta.
  * Colours come from the `chart-*` tokens only. Series colours carry identity; text stays in text colours.
  */
 
@@ -353,5 +354,63 @@ export function SegmentedBar({
         ))}
       </dl>
     </div>
+  );
+}
+
+/** Tiny trend line for a KPI. Decoration only: the number and the delta carry the meaning. */
+export function Sparkline({ values, className }: { values: number[]; className?: string }) {
+  const w = 96;
+  const h = 28;
+  const min = Math.min(...values);
+  const span = Math.max(...values) - min || 1;
+  const pts = values.map((v, i) => [(i / Math.max(values.length - 1, 1)) * w, h - 2 - ((v - min) / span) * (h - 4)] as const);
+  const line = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
+  const [lx, ly] = pts[pts.length - 1]!;
+  return (
+    <svg aria-hidden="true" viewBox={`0 0 ${w} ${h}`} className={cn('h-7 w-24 overflow-visible', className)}>
+      <path d={`${line} L${w},${h} L0,${h} Z`} className="fill-chart-1-subtle opacity-40" />
+      <path d={line} className="fill-none stroke-chart-1" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
+      <circle cx={lx} cy={ly} r={2.5} className="fill-chart-1" />
+    </svg>
+  );
+}
+
+/**
+ * Change against the previous period. Up is good by default; pass `upIsGood={false}` for things like
+ * overdue counts. The text says the direction, so colour is not the only cue.
+ */
+export function Delta({
+  now,
+  before,
+  versus,
+  upIsGood = true,
+}: {
+  now: number;
+  before: number;
+  /** Read by screen readers, e.g. "the previous 7 days". */
+  versus: string;
+  upIsGood?: boolean;
+}) {
+  const change = before ? Math.round(((now - before) / before) * 100) : 0;
+  const flat = change === 0;
+  const good = flat ? null : change > 0 === upIsGood;
+  const Icon = change >= 0 ? TrendUpIcon : TrendDownIcon;
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-0.5 rounded-pill px-1.5 text-caption font-semibold tabular-nums',
+        good === null
+          ? 'bg-surface-sunken text-fg-secondary'
+          : good
+            ? 'bg-success-bg text-success-fg'
+            : 'bg-danger-bg text-danger-fg',
+      )}
+    >
+      {!flat && <Icon aria-hidden="true" className="size-3" />}
+      <span aria-hidden="true">{flat ? '0%' : `${change > 0 ? '+' : ''}${change}%`}</span>
+      <span className="sr-only">
+        {flat ? `No change on ${versus}` : `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)}% on ${versus}`}
+      </span>
+    </span>
   );
 }

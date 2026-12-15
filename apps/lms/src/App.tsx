@@ -24,6 +24,8 @@ import { SurveyBuilderPage } from './survey/SurveyBuilderPage';
 import { SurveyResultsPage } from './survey/SurveyResultsPage';
 import { SurveyStoreProvider, useMySurveys } from './survey/store';
 import { TakeSurveyPage } from './survey/TakeSurveyPage';
+import { CommandMenu } from './shell/CommandMenu';
+import { NotificationsPanel, useNotifications } from './shell/Notifications';
 
 function route(path: string) {
   let m: RegExpMatchArray | null;
@@ -63,6 +65,7 @@ function Shell() {
   const { area, page } = route(path);
   const pending = requests.filter((r) => r.status === 'pending').length;
   const needsReply = requests.filter((r) => r.status === 'needs-info').length;
+  const notifications = useNotifications();
   const surveysToDo = useMySurveys().filter((m) => m.status === 'to-do' || m.status === 'in-progress').length;
 
   const nav: AppShellNavGroup[] = [
@@ -105,6 +108,9 @@ function Shell() {
       nav={nav}
       user={{ name: CURRENT_USER.name, email: CURRENT_USER.email, role: CURRENT_USER.role }}
       sidebarNote="Demo with sample data"
+      topBarStart={<CommandMenu />}
+      notificationCount={notifications.unread}
+      notificationsPanel={<NotificationsPanel {...notifications} />}
     >
       {page}
     </AppShell>

@@ -25,3 +25,20 @@ export function without<T>(obj: Record<string, T>, key: string): Record<string, 
   delete next[key];
   return next;
 }
+
+const rtf = new Intl.RelativeTimeFormat('en-GB', { numeric: 'auto' });
+/** "just now", "5 min ago", "yesterday", "3 days ago". Dates older than a month show as a date. */
+export function timeAgo(date: Date | string, now = new Date()) {
+  const d = typeof date === 'string' ? new Date(date) : date;
+  const sec = Math.round((d.getTime() - now.getTime()) / 1000);
+  const abs = Math.abs(sec);
+  if (abs < 45) return 'just now';
+  if (abs < 3600)
+    return rtf
+      .format(Math.round(sec / 60), 'minute')
+      .replace('minutes', 'min')
+      .replace('minute', 'min');
+  if (abs < 86_400) return rtf.format(Math.round(sec / 3600), 'hour');
+  if (abs < 30 * 86_400) return rtf.format(Math.round(sec / 86_400), 'day');
+  return dateFmt.format(d);
+}

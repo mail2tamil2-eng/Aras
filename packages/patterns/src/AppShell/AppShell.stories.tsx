@@ -182,6 +182,27 @@ export const WithSearch: Story = {
   },
 };
 
+/** `topBarStart` holds a search or command-menu trigger; `notificationsPanel` makes the bell open a panel. */
+export const WithSearchAndNotifications: Story = {
+  args: {
+    topBarStart: (
+      <button
+        type="button"
+        className="flex h-9 w-full max-w-sm items-center gap-[var(--aras-space-xs)] rounded-control border border-border bg-surface-sunken px-[var(--aras-space-sm)] text-small text-fg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        <SearchIcon aria-hidden="true" className="size-4" />
+        Search or jump to…
+      </button>
+    ),
+    notificationsPanel: (
+      <div className="flex flex-col gap-[var(--aras-space-2xs)] p-[var(--aras-space-md)]">
+        <p className="text-small font-semibold text-fg">Notifications</p>
+        <p className="text-small text-fg-secondary">Meena Iyer asked for a training “Project management basics”.</p>
+      </div>
+    ),
+  },
+};
+
 export const EmptyPage: Story = {
   args: {
     children: (
