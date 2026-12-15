@@ -35,6 +35,7 @@ const PAIRS = [
   ['color.status.success.fg', 'color.bg.surface', TEXT],
   ['color.border.strong', 'color.bg.surface', UI],
   ['color.border.strong', 'color.bg.canvas', UI],
+  ['color.border.strong', 'color.bg.surface-sunken', UI],
   ['color.border.focus', 'color.bg.surface', UI],
   ['color.border.focus', 'color.bg.canvas', UI],
   ['color.action.primary.bg', 'color.bg.surface', UI],

@@ -38,7 +38,7 @@ export function PageHeader({
   actions,
   meta,
   size = 'md',
-  bordered = true,
+  bordered = false,
   className,
 }: PageHeaderProps) {
   return (
@@ -69,7 +69,7 @@ export function PageHeader({
       <div className="flex flex-wrap items-start justify-between gap-[var(--aras-space-md)]">
         <div className="flex min-w-0 max-w-3xl flex-col gap-[var(--aras-space-xs)]">
           {eyebrow && <p className="text-caption font-semibold uppercase tracking-wide text-brand">{eyebrow}</p>}
-          <h1 className={cn('text-fg', size === 'lg' ? 'text-display' : size === 'sm' ? 'text-h3' : 'text-h2')}>{title}</h1>
+          <h1 className={cn('text-fg', size === 'lg' ? 'text-h1' : size === 'sm' ? 'text-h4' : 'text-h3')}>{title}</h1>
           {description && <p className={cn('text-fg-secondary', size === 'sm' ? 'text-small' : 'text-body')}>{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-[var(--aras-space-xs)]">{actions}</div>}

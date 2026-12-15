@@ -43,6 +43,20 @@ export interface AvatarProps extends Omit<React.ComponentPropsWithoutRef<typeof 
   ring?: boolean;
 }
 
+// Soft tints for initials. Each pair is in the contrast check; the same name always gets the same tint.
+const TINTS = [
+  'bg-brand-subtle text-brand',
+  'bg-success-bg text-success-fg',
+  'bg-warning-bg text-warning-fg',
+  'bg-info-bg text-info-fg',
+  'bg-surface-sunken text-fg',
+];
+function tintFor(name: string) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return TINTS[h % TINTS.length];
+}
+
 /** "Ada Lovelace" → "AL", "tamil" → "T". */
 export function getInitials(name: string) {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -59,7 +73,8 @@ export const Avatar = React.forwardRef<React.ComponentRef<typeof AvatarPrimitive
       <AvatarPrimitive.Root
         ref={ref}
         className={cn(
-          'relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden bg-fg font-semibold text-fg-inverse',
+          'relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden font-semibold',
+          tintFor(name),
           sizeClasses[size],
           radius,
           ring && 'ring-2 ring-surface',

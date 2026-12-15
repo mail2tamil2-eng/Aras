@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-// The 7-step ARAS type scale. Never use a font size outside this list.
+// The 8-step ARAS type scale. Never use a font size outside this list.
 const scale = [
   { cls: 'text-display', label: 'Display', spec: '48 / 56 · Bold', use: 'Marketing hero, big numbers' },
-  { cls: 'text-h1', label: 'Heading 1', spec: '36 / 44 · Bold', use: 'Page title (one per page)' },
-  { cls: 'text-h2', label: 'Heading 2', spec: '30 / 38 · Semibold', use: 'Section title' },
-  { cls: 'text-h3', label: 'Heading 3', spec: '24 / 32 · Semibold', use: 'Card and panel title' },
+  { cls: 'text-h1', label: 'Heading 1', spec: '36 / 44 · Bold', use: 'Marketing page title' },
+  { cls: 'text-h2', label: 'Heading 2', spec: '30 / 38 · Semibold', use: 'Marketing section title' },
+  { cls: 'text-h3', label: 'Heading 3', spec: '24 / 32 · Semibold', use: 'Product page title (PageHeader), modal and sheet title' },
+  { cls: 'text-h4', label: 'Heading 4', spec: '18 / 28 · Semibold', use: 'Card, form section and panel title' },
   { cls: 'text-body', label: 'Body', spec: '16 / 24 · Regular', use: 'Default text' },
   { cls: 'text-small', label: 'Small', spec: '14 / 20 · Regular', use: 'Labels, table cells, hints' },
   { cls: 'text-caption', label: 'Caption', spec: '12 / 16 · Medium', use: 'Meta info, badges' },

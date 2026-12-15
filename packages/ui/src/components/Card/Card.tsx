@@ -6,8 +6,8 @@ import { cn } from '../../lib/cn';
  * Card
  *
  * The bordered surface that ARAS card patterns are built on: Card, CardHeader, CardTitle,
- * CardDescription, CardContent, CardFooter. Flat with borders; hover tints the border
- * (no shadow lift), so cards stay calm in dense dashboards.
+ * CardDescription, CardContent, CardFooter. A border plus a very soft shadow so cards lift a little off
+ * the page; hover tints the border (no shadow lift), so cards stay calm in dense dashboards.
  *
  * `interactive` adds hover and focus styles for cards that are links or buttons
  * (use `asChild` with an <a> so the whole card is one target).
@@ -15,7 +15,7 @@ import { cn } from '../../lib/cn';
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   asChild?: boolean;
   interactive?: boolean;
-  /** Raised cards sit on sunken backgrounds; flat is the default. */
+  /** A stronger shadow for cards that sit on sunken backgrounds. */
   elevated?: boolean;
 }
 
@@ -25,9 +25,9 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(({ asChild, inte
     <Comp
       ref={ref}
       className={cn(
-        'flex flex-col rounded-card border border-border bg-surface text-fg',
+        'flex flex-col rounded-card border border-border bg-surface text-fg shadow-card',
         'transition-colors duration-[var(--aras-motion-duration-fast)] motion-reduce:transition-none',
-        elevated && 'shadow-card',
+        elevated && 'shadow-dropdown',
         interactive &&
           'cursor-pointer hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:scale-[0.99] motion-reduce:active:scale-100',
         className,
@@ -47,7 +47,7 @@ export function CardTitle({
   className,
   ...props
 }: React.HTMLAttributes<HTMLHeadingElement> & { as?: 'h2' | 'h3' | 'h4' }) {
-  return <Heading className={cn('text-body font-semibold text-fg', className)} {...props} />;
+  return <Heading className={cn('text-h4 text-fg', className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {

@@ -373,7 +373,7 @@ export function SurveyBuilderPage({ id }: { id?: string }) {
                 </div>
               )}
               <div className="flex flex-wrap items-center justify-between gap-[var(--aras-space-sm)]">
-                <h2 className="text-h3 text-fg">
+                <h2 className="text-h4 text-fg">
                   Questions <span className="text-fg-secondary">({survey.questions.length})</span>
                 </h2>
                 <div className="flex flex-wrap gap-[var(--aras-space-xs)]">

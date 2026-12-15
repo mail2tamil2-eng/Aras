@@ -2,7 +2,7 @@
   "color": {
     "$type": "color",
     "bg": {
-      "canvas": { "$value": "{palette.gray.50}", "$description": "Page background" },
+      "canvas": { "$value": "{palette.gray.75}", "$description": "Page background" },
       "surface": { "$value": "{palette.white}", "$description": "Cards, inputs, panels (level 1)" },
       "surface-raised": { "$value": "{palette.white}", "$description": "Menus, popovers, modals (level 2)" },
       "surface-sunken": { "$value": "{palette.gray.100}", "$description": "Wells, table headers, hover rows" },
@@ -17,7 +17,7 @@
     },
     "border": {
       "default": { "$value": "{palette.gray.200}", "$description": "Decorative dividers only" },
-      "strong": { "$value": "{palette.gray.500}", "$description": "Input outlines and control borders (3:1)" },
+      "strong": { "$value": "{palette.gray.450}", "$description": "Input outlines and control borders (3:1)" },
       "focus": { "$value": "{palette.blue.600}", "$description": "Focus ring" }
     },
     "action": {
@@ -30,7 +30,7 @@
         "bg": { "$value": "{palette.white}" },
         "bg-hover": { "$value": "{palette.gray.100}" },
         "fg": { "$value": "{palette.gray.900}" },
-        "border": { "$value": "{palette.gray.500}" }
+        "border": { "$value": "{palette.gray.450}" }
       },
       "danger": {
         "bg": { "$value": "{palette.red.600}" },

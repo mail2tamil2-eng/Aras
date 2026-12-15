@@ -215,7 +215,7 @@ export function AdminDashboardPage() {
 
       {/* Over time: everything in this section follows the period filter. */}
       <section aria-labelledby="activity-heading" className="flex flex-col gap-[var(--aras-space-md)] pt-[var(--aras-space-sm)]">
-        <h2 id="activity-heading" className="text-h3 text-fg">
+        <h2 id="activity-heading" className="text-h4 text-fg">
           Activity
         </h2>
         <div className="flex flex-wrap items-end gap-[var(--aras-space-sm)]">

@@ -58,6 +58,11 @@
       "line-height": { "$type": "dimension", "$value": "{font.line-height.32}" },
       "weight": { "$type": "fontWeight", "$value": "{font.weight.semibold}" }
     },
+    "h4": {
+      "size": { "$type": "dimension", "$value": "{font.size.18}" },
+      "line-height": { "$type": "dimension", "$value": "{font.line-height.28}" },
+      "weight": { "$type": "fontWeight", "$value": "{font.weight.semibold}" }
+    },
     "body": {
       "size": { "$type": "dimension", "$value": "{font.size.16}" },
       "line-height": { "$type": "dimension", "$value": "{font.line-height.24}" },
@@ -75,7 +80,7 @@
     }
   },
   "elevation": {
-    "card": { "$value": "{shadow.sm}" },
+    "card": { "$value": "{shadow.xs}" },
     "dropdown": { "$value": "{shadow.md}" },
     "toast": { "$value": "{shadow.lg}" },
     "modal": { "$value": "{shadow.xl}" }

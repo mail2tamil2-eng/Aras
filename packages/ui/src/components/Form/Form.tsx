@@ -42,7 +42,7 @@ export function FormHeader({
 }) {
   return (
     <div className={cn('flex flex-col gap-[var(--aras-space-2xs)] pb-[var(--aras-space-lg)]', className)}>
-      <Heading className="text-h3 text-fg">{title}</Heading>
+      <Heading className="text-h4 text-fg">{title}</Heading>
       {description && <p className="text-small text-fg-secondary">{description}</p>}
     </div>
   );

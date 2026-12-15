@@ -83,7 +83,7 @@ export const CheckboxField = React.forwardRef<React.ComponentRef<typeof Checkbox
             )}
           >
             {label}
-            {meta}
+            {meta != null && <span className="text-small font-normal text-fg-secondary">{meta}</span>}
           </label>
           {description && (
             <p id={descId} className={cn('text-fg-secondary', size === 'sm' ? 'text-caption' : 'text-small')}>

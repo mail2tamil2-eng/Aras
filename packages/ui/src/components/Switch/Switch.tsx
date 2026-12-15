@@ -23,10 +23,10 @@ export const Switch = React.forwardRef<React.ComponentRef<typeof SwitchPrimitive
     <SwitchPrimitive.Root
       ref={ref}
       className={cn(
-        'peer inline-flex shrink-0 cursor-pointer items-center rounded-pill border-2 border-transparent bg-border-strong',
+        'peer inline-flex shrink-0 cursor-pointer items-center rounded-pill border-2 border-border-strong bg-surface-sunken',
         'transition-colors duration-[var(--aras-motion-duration-fast)] motion-reduce:transition-none',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
-        'data-[state=checked]:bg-primary disabled:cursor-not-allowed disabled:opacity-50',
+        'data-[state=checked]:border-primary data-[state=checked]:bg-primary disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' ? 'h-5 w-9' : 'h-6 w-11',
         className,
       )}
@@ -34,8 +34,8 @@ export const Switch = React.forwardRef<React.ComponentRef<typeof SwitchPrimitive
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          'pointer-events-none block rounded-pill bg-surface shadow-card',
-          'transition-transform duration-[var(--aras-motion-duration-base)] ease-standard motion-reduce:transition-none',
+          'pointer-events-none block rounded-pill shadow-card data-[state=checked]:bg-surface data-[state=unchecked]:scale-75 data-[state=unchecked]:bg-border-strong',
+          'transition-[transform,background-color] duration-[var(--aras-motion-duration-base)] ease-standard motion-reduce:transition-none',
           'data-[state=unchecked]:translate-x-0',
           size === 'sm' ? 'size-4 data-[state=checked]:translate-x-4' : 'size-5 data-[state=checked]:translate-x-5',
         )}

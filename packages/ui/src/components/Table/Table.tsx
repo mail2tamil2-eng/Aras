@@ -24,7 +24,7 @@ export const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ density = 'comfortable', footer, className, ...props }, ref) => (
     <DensityContext.Provider value={density}>
       <div className="flex w-full flex-col gap-[var(--aras-space-sm)]">
-        <div className="relative w-full touch-pan-x overflow-x-auto rounded-card border border-border bg-surface transition-colors hover:border-border-strong">
+        <div className="relative w-full touch-pan-x overflow-x-auto rounded-card border border-border bg-surface shadow-card transition-colors hover:border-border-strong">
           <table ref={ref} className={cn('w-full min-w-xl caption-bottom border-collapse text-small md:min-w-0', className)} {...props} />
         </div>
         {footer}

@@ -7,7 +7,7 @@ import { Card, Progress, TrendDownIcon, TrendUpIcon, cn } from '@tamilarasan/ara
  * A KPI tile for dashboards. Layouts:
  * - `simple`: label, value, trend and comparison.
  * - `sparkline`: adds a small trend line (decorative; the numbers carry the meaning).
- * - `ring`: a progress ring with a percentage, e.g. "Controls passing".
+ * - `ring`: a progress ring beside the value (the value already shows the percentage), e.g. "Controls passing".
  * - `progress`: a score with a bar and sub-stats, e.g. compliance by area.
  *
  * Accessibility: the trend is read as words ("up 20% versus last week"), not only by arrow or
@@ -129,9 +129,9 @@ function Ring({ percent }: { percent: number }) {
   const c = 2 * Math.PI * r;
   const p = Math.min(100, Math.max(0, percent));
   return (
-    <span className="relative flex size-14 shrink-0 items-center justify-center">
-      <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90" aria-hidden="true">
-        <circle cx="28" cy="28" r={r} fill="none" strokeWidth="6" className="stroke-surface-sunken" />
+    <span className="relative flex size-12 shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 56 56" className="absolute inset-0 -rotate-90">
+        <circle cx="28" cy="28" r={r} fill="none" strokeWidth="6" className="stroke-chart-track" />
         <circle
           cx="28"
           cy="28"
@@ -144,7 +144,6 @@ function Ring({ percent }: { percent: number }) {
           className="stroke-primary transition-[stroke-dashoffset] duration-[var(--aras-motion-duration-slow)] motion-reduce:transition-none"
         />
       </svg>
-      <span className="text-caption font-semibold tabular-nums text-fg">{Math.round(p)}%</span>
     </span>
   );
 }

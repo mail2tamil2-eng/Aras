@@ -35,6 +35,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const hintId = hint ? `${inputId}-hint` : undefined;
     const errorId = error ? `${inputId}-error` : undefined;
     const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+    const isPicker = props.type === 'date' || props.type === 'time' || props.type === 'datetime-local';
 
     return (
       <div className="flex flex-col gap-[var(--aras-space-2xs)]">
@@ -61,7 +62,10 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             'w-full rounded-control border border-border-strong bg-surface text-fg placeholder:text-fg-secondary',
             'transition-colors duration-[var(--aras-motion-duration-fast)] motion-reduce:transition-none',
             'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus',
-            'disabled:cursor-not-allowed disabled:bg-surface-sunken disabled:text-fg-disabled',
+            'disabled:cursor-not-allowed disabled:border-border disabled:bg-canvas disabled:text-fg-disabled',
+            // Date and time fields: muted until filled, and a quieter picker icon.
+            isPicker && '[&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-60 hover:[&::-webkit-calendar-picker-indicator]:opacity-100',
+            isPicker && props.value === '' && 'text-fg-secondary',
             'enabled:read-only:bg-surface-sunken enabled:read-only:text-fg-secondary',
             'aria-invalid:border-danger-border',
             sizes[size],

@@ -77,10 +77,10 @@ export function Stepper({
           const tile = (
             <span
               className={cn(
-                'flex size-9 shrink-0 items-center justify-center rounded-control border text-small font-semibold',
+                'flex size-9 shrink-0 items-center justify-center rounded-pill border-2 text-small font-semibold',
                 step.status === 'pending' && 'border-border-strong bg-surface text-fg-secondary',
                 step.status === 'active' && 'border-primary bg-primary text-on-primary',
-                step.status === 'complete' && 'border-success-border bg-success-bg text-success-fg',
+                step.status === 'complete' && 'border-primary bg-brand-subtle text-brand',
                 step.status === 'error' && 'border-danger-border bg-danger-bg text-danger-fg',
               )}
               aria-hidden="true"
@@ -136,8 +136,8 @@ export function Stepper({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute border-dashed',
-                    step.status === 'complete' ? 'border-success-border' : 'border-border-strong',
+                    'absolute',
+                    step.status === 'complete' ? 'border-primary' : 'border-border',
                     vertical ? 'left-[calc(var(--aras-space-md)+var(--aras-space-2xs))] top-10 bottom-1 border-l-2' : 'left-[calc(50%+var(--aras-space-lg))] right-[calc(-50%+var(--aras-space-lg))] top-[calc(var(--aras-space-md)+var(--aras-space-2xs))] border-t-2',
                   )}
                 />

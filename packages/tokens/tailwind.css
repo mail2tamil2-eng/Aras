@@ -87,7 +87,7 @@
   --color-info-bg: var(--aras-color-status-info-bg);
   --color-info-border: var(--aras-color-status-info-border);
 
-  /* Type scale: 7 steps (text-display ... text-caption) */
+  /* Type scale: 8 steps (text-display ... text-caption) */
   --font-sans: var(--aras-text-family-body);
   --font-mono: var(--aras-text-family-code);
 
@@ -103,6 +103,9 @@
   --text-h3: var(--aras-text-h3-size);
   --text-h3--line-height: var(--aras-text-h3-line-height);
   --text-h3--font-weight: var(--aras-text-h3-weight);
+  --text-h4: var(--aras-text-h4-size);
+  --text-h4--line-height: var(--aras-text-h4-line-height);
+  --text-h4--font-weight: var(--aras-text-h4-weight);
   --text-body: var(--aras-text-body-size);
   --text-body--line-height: var(--aras-text-body-line-height);
   --text-body--font-weight: var(--aras-text-body-weight);

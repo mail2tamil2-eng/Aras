@@ -3,7 +3,7 @@
     "$type": "color",
     "text": {
       "link": {
-        "$value": "{palette.cobalt.300}"
+        "$value": "{palette.navy.300}"
       }
     },
     "border": {
@@ -14,10 +14,10 @@
     "action": {
       "primary": {
         "bg": {
-          "$value": "{palette.cobalt.300}"
+          "$value": "{palette.navy.300}"
         },
         "bg-hover": {
-          "$value": "{palette.cobalt.200}"
+          "$value": "{palette.navy.200}"
         },
         "fg": {
           "$value": "{palette.gray.950}"
@@ -38,13 +38,13 @@
       "fg-muted": { "$value": "{palette.gray.400}" },
       "item-hover-bg": { "$value": "{palette.gray.800}" },
       "item-active-bg": { "$value": "{palette.navy.950}" },
-      "item-active-fg": { "$value": "{palette.cobalt.300}" },
+      "item-active-fg": { "$value": "{palette.navy.300}" },
       "border": { "$value": "{palette.gray.800}" },
       "focus": { "$value": "{palette.cobalt.400}" }
     },
     "chart": {
-      "series-1": { "$value": "{palette.cobalt.500}" },
-      "series-1-subtle": { "$value": "{palette.cobalt.800}" }
+      "series-1": { "$value": "{palette.navy.400}" },
+      "series-1-subtle": { "$value": "{palette.navy.800}" }
     }
   }
 }
