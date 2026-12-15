@@ -10,6 +10,7 @@ import {
   UserIcon,
   CheckCircleIcon,
   SearchIcon,
+  InfoIcon,
 } from '@tamilarasan/aras-ui';
 import { AppShell, type AppShellNavGroup } from './AppShell';
 import { PageHeader } from '../PageHeader/PageHeader';
@@ -51,7 +52,14 @@ const nav: AppShellNavGroup[] = [
   },
 ];
 
-const logo = <span className="text-h3 font-semibold text-on-shell">LMS</span>;
+const logo = (
+  <span
+    aria-hidden="true"
+    className="flex size-8 items-center justify-center rounded-control bg-brand text-small font-bold text-on-primary"
+  >
+    L
+  </span>
+);
 
 interface Request {
   id: string;
@@ -147,11 +155,15 @@ const meta: Meta<typeof AppShell> = {
   },
   args: {
     logo,
-    productName: 'Training requests',
+    productName: 'LMS',
     nav,
-    user: { name: 'Tamil Arasan', role: 'Admin' },
+    workspace: 'Learning workspace',
+    user: { name: 'Tamil Arasan', email: 'tamil@example.com', role: 'Admin' },
     notificationCount: 3,
-    sidebarFooter: 'Help and support',
+    footerNav: [
+      { label: 'Help and support', href: '#', icon: <InfoIcon /> },
+      { label: 'Settings', href: '#', icon: <UserIcon /> },
+    ],
     children: <DashboardPage />,
   },
 };
@@ -218,7 +230,7 @@ export const Mobile: Story = {
 
 export const TamilText: Story = {
   args: {
-    productName: 'பயிற்சி கோரிக்கைகள்',
+    productName: 'கற்றல்',
     nav: [
       {
         items: [

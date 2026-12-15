@@ -46,6 +46,9 @@ const PAIRS = [
   ['color.shell.fg', 'color.shell.item-hover-bg', TEXT],
   ['color.shell.fg', 'color.shell.item-active-bg', TEXT],
   ['color.shell.fg-muted', 'color.shell.item-hover-bg', TEXT],
+  ['color.shell.item-active-fg', 'color.shell.item-active-bg', TEXT],
+  ['color.shell.item-active-fg', 'color.shell.bg', TEXT],
+  ['color.shell.focus', 'color.shell.bg', UI],
 ];
 
 function flatten(node, path = [], out = {}) {

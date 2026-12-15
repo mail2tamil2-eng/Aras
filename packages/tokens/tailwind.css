@@ -62,6 +62,9 @@
   --color-on-shell-muted: var(--aras-color-shell-fg-muted);
   --color-shell-hover: var(--aras-color-shell-item-hover-bg);
   --color-shell-active: var(--aras-color-shell-item-active-bg);
+  --color-on-shell-active: var(--aras-color-shell-item-active-fg);
+  --color-shell-border: var(--aras-color-shell-border);
+  --color-shell-focus: var(--aras-color-shell-focus);
 
   /* Status */
   --color-success-fg: var(--aras-color-status-success-fg);

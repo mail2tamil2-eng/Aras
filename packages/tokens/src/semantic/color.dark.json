@@ -65,11 +65,14 @@
       }
     },
     "shell": {
-      "bg": { "$value": "{palette.gray.950}", "$description": "App shell: sidebar and top bar" },
+      "bg": { "$value": "{palette.gray.900}", "$description": "App shell: sidebar and top bar" },
       "fg": { "$value": "{palette.gray.50}", "$description": "Text and icons on the shell" },
       "fg-muted": { "$value": "{palette.gray.400}", "$description": "Section labels and inactive items on the shell" },
-      "item-hover-bg": { "$value": "{palette.gray.900}" },
-      "item-active-bg": { "$value": "{palette.gray.800}", "$description": "Current page in the sidebar" }
+      "item-hover-bg": { "$value": "{palette.gray.800}" },
+      "item-active-bg": { "$value": "{palette.gray.800}", "$description": "Current page in the sidebar" },
+      "item-active-fg": { "$value": "{palette.blue.300}", "$description": "Text and icon of the current page" },
+      "border": { "$value": "{palette.gray.800}", "$description": "Dividers between the shell and the page" },
+      "focus": { "$value": "{palette.blue.400}", "$description": "Focus ring on the shell" }
     }
   }
 }

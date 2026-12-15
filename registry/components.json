@@ -930,17 +930,19 @@
       "package": "@tamilarasan/aras-patterns",
       "import": "import { AppShell } from '@tamilarasan/aras-patterns';",
       "status": "beta",
-      "description": "Frame for every product module: sidebar in the brand shell colour, top bar with notifications and account menu, and the page.",
+      "description": "SaaS frame for every product module: light sidebar (brand mark, grouped nav, account card), top bar and a width-capped page.",
       "props": {
         "logo": "ReactNode",
         "productName": "string",
+        "workspace": "string",
         "nav": "{ label?, items: { label, href, icon?, current?, badge? }[] }[]",
-        "user": "{ name, role?, src? }",
+        "user": "{ name, email?, role?, src? }",
         "accountItems": "{ label, onSelect?, intent? }[]",
         "notificationCount": "number",
         "onNotificationsClick": "() => void",
         "topBarActions": "ReactNode",
-        "sidebarFooter": "ReactNode",
+        "footerNav": "{ label, href, icon?, current?, badge? }[]",
+        "sidebarNote": "ReactNode",
         "children": "ReactNode"
       },
       "a11y": [
@@ -950,9 +952,9 @@
         "Sidebar becomes a Sheet below lg"
       ],
       "doNot": [
-        "Use a dark logo on the shell colour",
         "More than one AppShell per page",
-        "Put the page h1 anywhere but a PageHeader inside children"
+        "Put the page h1 anywhere but a PageHeader inside children",
+        "Links in footerNav that go nowhere"
       ]
     },
     {

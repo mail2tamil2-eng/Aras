@@ -3,10 +3,13 @@ import {
   Avatar,
   BellIcon,
   Button,
+  ChevronUpIcon,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuTextTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   MenuIcon,
   Sheet,
   SheetContent,
@@ -18,17 +21,20 @@ import {
 /**
  * AppShell pattern
  *
- * The frame every product module sits in, so all modules look like one product:
- * a sidebar in the brand's shell colour (navy for `lms`), a top bar on the surface colour,
- * and the page in <main>. Put a PageHeader first inside `children`.
+ * The SaaS frame every product module sits in, so all modules look like one product:
+ * - Sidebar (left): brand mark and product name, grouped navigation, optional footer links,
+ *   and the account card at the bottom.
+ * - Top bar: page-level controls (search, help) and notifications.
+ * - Main: the page. Start it with a PageHeader. Content is capped at a readable width.
  *
- * - Desktop (lg and up): the sidebar is always visible.
- * - Below lg: the sidebar moves into a Sheet opened by the "Open navigation" button.
+ * Colours come from the brand's `color.shell.*` tokens (plain and light by default), so a
+ * brand can change the sidebar without touching this code.
+ *
+ * Below `lg` the sidebar moves into a Sheet opened by the "Open navigation" button.
  *
  * Accessibility: a "Skip to main content" link comes first; the sidebar is <nav aria-label="Main">;
- * the current page has aria-current="page" (shown with a bar and a background, not colour alone);
- * focus rings on the shell use the shell text colour so they stay visible on navy;
- * the notification count is read as words.
+ * the current page has aria-current="page" and is shown by background, text colour and weight;
+ * badges are read with their item ("Training requests, 7"); the notification count is read as words.
  */
 export interface AppShellNavItem {
   label: string;
@@ -36,7 +42,7 @@ export interface AppShellNavItem {
   icon?: React.ReactNode;
   /** Marks the page the user is on. */
   current?: boolean;
-  /** Small count after the label, e.g. pending approvals. */
+  /** Small count after the label, e.g. pending approvals. Hidden when 0. */
   badge?: number;
 }
 
@@ -47,92 +53,171 @@ export interface AppShellNavGroup {
 }
 
 export interface AppShellProps {
-  /** Logo shown at the top of the sidebar. Use the light version: it sits on the shell colour. */
+  /** Brand mark (icon or small logo), shown next to the product name. */
   logo: React.ReactNode;
-  /** Product or module name, shown in the top bar on small screens. */
+  /** Product name, shown next to the logo and in the top bar on small screens. */
   productName: string;
+  /** Optional line under the product name, e.g. the workspace or organisation. */
+  workspace?: string;
   nav: AppShellNavGroup[];
-  user: { name: string; role?: string; src?: string };
+  user: { name: string; email?: string; role?: string; src?: string };
   /** Items for the account menu. Default: Profile, Settings, Sign out. */
-  accountItems?: {
-    label: string;
-    onSelect?: () => void;
-    intent?: 'default' | 'danger';
-  }[];
+  accountItems?: { label: string; onSelect?: () => void; intent?: 'default' | 'danger' }[];
   notificationCount?: number;
   onNotificationsClick?: () => void;
-  /** Extra controls in the top bar, before notifications (e.g. search, language switch). */
+  /** Controls on the right of the top bar, before notifications (e.g. search, help). */
   topBarActions?: React.ReactNode;
-  /** Pinned to the bottom of the sidebar, e.g. Help or a version label. */
-  sidebarFooter?: React.ReactNode;
+  /** Links above the account card, e.g. Help and Settings. Same shape as a nav group. */
+  footerNav?: AppShellNavItem[];
+  /** Small text under the footer links, e.g. a version or "Sample data". */
+  sidebarNote?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }
 
-const itemClass =
-  'flex min-h-10 items-center gap-[var(--aras-space-sm)] rounded-control border-l-4 px-[var(--aras-space-sm)] py-[var(--aras-space-xs)] text-small font-medium ' +
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-shell';
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-shell-focus';
 
-function SidebarNav({ nav, onNavigate }: { nav: AppShellNavGroup[]; onNavigate?: () => void }) {
+function NavLink({ item, onNavigate }: { item: AppShellNavItem; onNavigate?: () => void }) {
+  const showBadge = item.badge !== undefined && item.badge > 0;
   return (
-    <nav aria-label="Main" className="flex flex-col gap-[var(--aras-space-lg)]">
-      {nav.map((group, gi) => (
-        <div key={group.label ?? gi} className="flex flex-col gap-[var(--aras-space-2xs)]">
-          {group.label && (
-            <p className="px-[var(--aras-space-sm)] pb-[var(--aras-space-2xs)] text-caption font-semibold uppercase tracking-wide text-on-shell-muted">
-              {group.label}
-            </p>
+    <a
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={item.current ? 'page' : undefined}
+      className={cn(
+        'group flex h-9 items-center gap-[var(--aras-space-sm)] rounded-control px-[var(--aras-space-sm)] text-small',
+        focusRing,
+        item.current
+          ? 'bg-shell-active font-semibold text-on-shell-active'
+          : 'font-medium text-on-shell-muted hover:bg-shell-hover hover:text-on-shell',
+      )}
+    >
+      {item.icon && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'flex size-4 shrink-0 items-center justify-center [&>svg]:size-4',
+            item.current ? 'text-on-shell-active' : 'text-on-shell-muted group-hover:text-on-shell',
           )}
-          <ul className="flex flex-col gap-[var(--aras-space-2xs)]">
-            {group.items.map((item) => (
-              <li key={item.href + item.label}>
-                <a
-                  href={item.href}
-                  onClick={onNavigate}
-                  aria-current={item.current ? 'page' : undefined}
-                  className={cn(
-                    itemClass,
-                    item.current
-                      ? 'border-on-shell bg-shell-active text-on-shell'
-                      : 'border-transparent text-on-shell-muted hover:bg-shell-hover hover:text-on-shell',
-                  )}
-                >
-                  {item.icon && (
-                    <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center">
-                      {item.icon}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  {item.badge !== undefined && item.badge > 0 && (
-                    <span className="rounded-pill bg-shell-active px-[var(--aras-space-xs)] text-caption font-semibold text-on-shell">
-                      {item.badge}
-                    </span>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
+        >
+          {item.icon}
+        </span>
+      )}
+      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+      {showBadge && (
+        <span
+          className={cn(
+            'min-w-5 rounded-pill px-1.5 text-center text-caption font-semibold tabular-nums',
+            item.current ? 'bg-shell text-on-shell-active' : 'bg-shell-hover text-on-shell-muted',
+          )}
+        >
+          <span className="sr-only">, </span>
+          {item.badge}
+        </span>
+      )}
+    </a>
   );
 }
 
-function SidebarContent({
+function AccountMenu({ user, accountItems }: Pick<AppShellProps, 'user' | 'accountItems'>) {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={cn(
+          'group flex w-full items-center gap-[var(--aras-space-sm)] rounded-control p-[var(--aras-space-xs)] text-left hover:bg-shell-hover',
+          focusRing,
+        )}
+      >
+        <span aria-hidden="true" className="flex">
+          <Avatar name={user.name} src={user.src} size="sm" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate text-small font-semibold text-on-shell">{user.name}</span>
+          {(user.role || user.email) && (
+            <span className="truncate text-caption text-on-shell-muted">{user.role ?? user.email}</span>
+          )}
+        </span>
+        <span className="sr-only">Account menu</span>
+        <ChevronUpIcon
+          aria-hidden="true"
+          className="size-4 shrink-0 text-on-shell-muted transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none"
+        />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent side="top" align="start" className="min-w-56">
+        {user.email && (
+          <>
+            <DropdownMenuLabel className="truncate font-normal text-fg-secondary">{user.email}</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+          </>
+        )}
+        {(accountItems ?? [{ label: 'Profile' }, { label: 'Settings' }, { label: 'Sign out' }]).map((item) => (
+          <DropdownMenuItem key={item.label} onSelect={item.onSelect} intent={item.intent}>
+            {item.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function Sidebar({
   logo,
+  productName,
+  workspace,
   nav,
-  sidebarFooter,
+  footerNav,
+  sidebarNote,
+  user,
+  accountItems,
   onNavigate,
-}: Pick<AppShellProps, 'logo' | 'nav' | 'sidebarFooter'> & {
+}: Pick<AppShellProps, 'logo' | 'productName' | 'workspace' | 'nav' | 'footerNav' | 'sidebarNote' | 'user' | 'accountItems'> & {
   onNavigate?: () => void;
 }) {
   return (
-    <div className="flex h-full flex-col gap-[var(--aras-space-lg)] bg-shell p-[var(--aras-space-md)] text-on-shell">
-      <div className="flex h-10 shrink-0 items-center px-[var(--aras-space-sm)]">{logo}</div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <SidebarNav nav={nav} onNavigate={onNavigate} />
+    <div className="flex h-full flex-col bg-shell text-on-shell">
+      <div className="flex h-14 shrink-0 items-center gap-[var(--aras-space-sm)] border-b border-shell-border px-[var(--aras-space-md)]">
+        <span className="flex shrink-0">{logo}</span>
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-small font-semibold text-on-shell">{productName}</span>
+          {workspace && <span className="truncate text-caption text-on-shell-muted">{workspace}</span>}
+        </span>
       </div>
-      {sidebarFooter && <div className="shrink-0 px-[var(--aras-space-sm)] text-small text-on-shell-muted">{sidebarFooter}</div>}
+
+      <nav
+        aria-label="Main"
+        className="flex min-h-0 flex-1 flex-col gap-[var(--aras-space-lg)] overflow-y-auto p-[var(--aras-space-sm)] pt-[var(--aras-space-md)]"
+      >
+        {nav.map((group, gi) => (
+          <div key={group.label ?? gi} className="flex flex-col gap-0.5">
+            {group.label && (
+              <p className="px-[var(--aras-space-sm)] pb-[var(--aras-space-2xs)] text-caption font-medium text-on-shell-muted">
+                {group.label}
+              </p>
+            )}
+            <ul className="flex flex-col gap-0.5">
+              {group.items.map((item) => (
+                <li key={item.href + item.label}>
+                  <NavLink item={item} onNavigate={onNavigate} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="flex shrink-0 flex-col gap-[var(--aras-space-xs)] border-t border-shell-border p-[var(--aras-space-sm)]">
+        {footerNav && footerNav.length > 0 && (
+          <ul aria-label="More" className="flex flex-col gap-0.5">
+            {footerNav.map((item) => (
+              <li key={item.href + item.label}>
+                <NavLink item={item} onNavigate={onNavigate} />
+              </li>
+            ))}
+          </ul>
+        )}
+        {sidebarNote && <p className="px-[var(--aras-space-sm)] text-caption text-on-shell-muted">{sidebarNote}</p>}
+        <AccountMenu user={user} accountItems={accountItems} />
+      </div>
     </div>
   );
 }
@@ -140,17 +225,20 @@ function SidebarContent({
 export function AppShell({
   logo,
   productName,
+  workspace,
   nav,
   user,
   accountItems,
   notificationCount = 0,
   onNotificationsClick,
   topBarActions,
-  sidebarFooter,
+  footerNav,
+  sidebarNote,
   children,
   className,
 }: AppShellProps) {
   const [menuOpen, setMenuOpen] = React.useState(false);
+  const sidebarProps = { logo, productName, workspace, nav, footerNav, sidebarNote, user, accountItems };
 
   return (
     <div className={cn('flex min-h-screen w-full bg-canvas text-fg', className)}>
@@ -162,25 +250,34 @@ export function AppShell({
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 lg:block">
-        <SidebarContent logo={logo} nav={nav} sidebarFooter={sidebarFooter} />
+      <aside className="hidden w-64 shrink-0 border-r border-shell-border bg-shell lg:block">
+        <div className="sticky top-0 h-screen">
+          <Sidebar {...sidebarProps} />
+        </div>
       </aside>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         {/* Mobile sidebar */}
-        <SheetContent side="left" aria-describedby={undefined} className="max-w-72 border-shell bg-shell p-0 lg:hidden [&>button]:text-on-shell [&>button:hover]:bg-shell-hover [&>button:hover]:text-on-shell [&>button]:focus-visible:outline-on-shell">
+        <SheetContent
+          side="left"
+          aria-describedby={undefined}
+          className="max-w-72 border-shell-border bg-shell p-0 lg:hidden [&>button]:top-3 [&>button]:text-on-shell-muted [&>button:hover]:bg-shell-hover [&>button:hover]:text-on-shell [&>button]:focus-visible:outline-shell-focus"
+        >
           <SheetTitle className="sr-only">Navigation</SheetTitle>
-          <SidebarContent logo={logo} nav={nav} sidebarFooter={sidebarFooter} onNavigate={() => setMenuOpen(false)} />
+          <Sidebar {...sidebarProps} onNavigate={() => setMenuOpen(false)} />
         </SheetContent>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-[var(--aras-layer-sticky)] flex h-14 items-center gap-[var(--aras-space-sm)] border-b border-border bg-surface px-[var(--aras-space-md)]">
+          <header className="sticky top-0 z-[var(--aras-layer-sticky)] flex h-14 items-center gap-[var(--aras-space-sm)] border-b border-shell-border bg-shell px-[var(--aras-space-md)] lg:px-[var(--aras-space-lg)]">
             <SheetTrigger asChild>
               <Button variant="tertiary" size="icon-sm" aria-label="Open navigation" className="text-fg lg:hidden">
                 <MenuIcon className="size-5" />
               </Button>
             </SheetTrigger>
-            <p className="min-w-0 flex-1 truncate text-body font-semibold text-fg lg:hidden">{productName}</p>
+            <span className="flex items-center gap-[var(--aras-space-xs)] lg:hidden">
+              <span className="flex shrink-0">{logo}</span>
+              <span className="truncate text-small font-semibold text-fg">{productName}</span>
+            </span>
             <div className="ml-auto flex items-center gap-[var(--aras-space-xs)]">
               {topBarActions}
               <Button
@@ -188,41 +285,23 @@ export function AppShell({
                 size="icon-sm"
                 onClick={onNotificationsClick}
                 aria-label={notificationCount > 0 ? `Notifications, ${notificationCount} unread` : 'Notifications'}
-                className="relative text-fg"
+                className="relative text-fg-secondary hover:text-fg"
               >
                 <BellIcon className="size-5" />
                 {notificationCount > 0 && (
-                  <span className="absolute right-1 top-1 size-2 rounded-pill bg-danger ring-2 ring-surface" aria-hidden="true" />
+                  <span
+                    className="absolute right-1.5 top-1.5 size-2 rounded-pill bg-danger ring-2 ring-surface"
+                    aria-hidden="true"
+                  />
                 )}
               </Button>
-              <DropdownMenu>
-                <DropdownMenuTextTrigger className="gap-[var(--aras-space-xs)]">
-                  <span aria-hidden="true" className="flex">
-                    <Avatar name={user.name} src={user.src} size="xs" />
-                  </span>
-                  <span className="hidden flex-col items-start text-left sm:flex">
-                    <span className="text-small font-medium text-fg">{user.name}</span>
-                    {user.role && <span className="text-caption text-fg-secondary">{user.role}</span>}
-                  </span>
-                  <span className="sr-only sm:hidden">Account menu for {user.name}</span>
-                </DropdownMenuTextTrigger>
-                <DropdownMenuContent align="end">
-                  {(accountItems ?? [{ label: 'Profile' }, { label: 'Settings' }, { label: 'Sign out' }]).map((item) => (
-                    <DropdownMenuItem key={item.label} onSelect={item.onSelect} intent={item.intent}>
-                      {item.label}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
             </div>
           </header>
 
-          <main
-            id="aras-main"
-            tabIndex={-1}
-            className="flex min-w-0 flex-1 flex-col gap-[var(--aras-space-lg)] p-[var(--aras-space-lg)]"
-          >
-            {children}
+          <main id="aras-main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col">
+            <div className="mx-auto flex w-full max-w-7xl flex-col gap-[var(--aras-space-lg)] p-[var(--aras-space-md)] sm:p-[var(--aras-space-lg)] lg:px-[var(--aras-space-xl)] lg:py-[var(--aras-space-xl)]">
+              {children}
+            </div>
           </main>
         </div>
       </Sheet>

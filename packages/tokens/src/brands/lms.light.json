@@ -33,21 +33,14 @@
       }
     },
     "shell": {
-      "bg": {
-        "$value": "{palette.navy.800}"
-      },
-      "fg": {
-        "$value": "{palette.white}"
-      },
-      "fg-muted": {
-        "$value": "{palette.navy.200}"
-      },
-      "item-hover-bg": {
-        "$value": "{palette.navy.700}"
-      },
-      "item-active-bg": {
-        "$value": "{palette.navy.600}"
-      }
+      "bg": { "$value": "{palette.white}" },
+      "fg": { "$value": "{palette.gray.900}" },
+      "fg-muted": { "$value": "{palette.gray.600}" },
+      "item-hover-bg": { "$value": "{palette.gray.100}" },
+      "item-active-bg": { "$value": "{palette.cobalt.50}" },
+      "item-active-fg": { "$value": "{palette.navy.800}" },
+      "border": { "$value": "{palette.gray.200}" },
+      "focus": { "$value": "{palette.cobalt.600}" }
     }
   }
 }

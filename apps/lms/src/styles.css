@@ -1,0 +1,7 @@
+@import "tailwindcss";
+@import "@tamilarasan/aras-tokens/tailwind.css";
+
+/* Scan ARAS sources so their classes are generated. */
+@source "../../../packages/ui/src";
+@source "../../../packages/patterns/src";
+@source "./";
