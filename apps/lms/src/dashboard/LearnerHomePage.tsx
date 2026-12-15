@@ -47,11 +47,36 @@ export function LearnerHomePage() {
   const { resume, progress, dueSoon, hours, skills, leaderboard, certificates } = LEARNER;
   const totalSkills = skills.achieved + skills.inProgress + skills.notStarted;
 
+  const progressTiles = (
+    <dl aria-label="Course progress" className="grid w-full grid-cols-3 gap-[var(--aras-space-xs)] sm:w-auto">
+      {progress.map((p, i) => (
+        <div
+          key={p.label}
+          className={cn(
+            'flex flex-col gap-[var(--aras-space-2xs)] rounded-card border sm:min-w-32 border-border p-[var(--aras-space-sm)] shadow-card',
+            TINT[PROGRESS_STYLE[i]!.tint],
+          )}
+        >
+          <dt className="text-caption text-fg-secondary">{p.label.replace(' courses', '').replace(' training', '')}</dt>
+          <dd className="flex flex-col gap-[var(--aras-space-xs)]">
+            <span className="text-h4 tabular-nums text-fg">
+              {p.done}
+              <span className="text-small font-normal text-fg-secondary">/{p.assigned}</span>
+            </span>
+            <Bar value={pct(p.done, p.assigned)} color={PROGRESS_STYLE[i]!.color} />
+            <span className="sr-only">{pct(p.done, p.assigned)}% completed</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+
   const header = (
     <PageHeader
       title={`Welcome back, ${firstName}`}
       description="Pick up where you left off, and see what is due soon."
       breadcrumbs={[{ label: 'Learning' }, { label: 'Home' }]}
+      actions={state === 'ready' ? progressTiles : undefined}
     />
   );
 
@@ -104,38 +129,16 @@ export function LearnerHomePage() {
       {header}
 
       <div className="grid grid-cols-1 gap-[var(--aras-space-md)] md:grid-cols-2 xl:grid-cols-3">
-        {/* Column 1: progress tiles and the leaderboard */}
+        {/* Column 1: the leaderboard */}
         <div className="flex flex-col gap-[var(--aras-space-md)]">
-          <dl className="grid grid-cols-3 gap-[var(--aras-space-xs)]">
-            {progress.map((p, i) => (
-              <div
-                key={p.label}
-                className={cn(
-                  'flex flex-col gap-[var(--aras-space-2xs)] rounded-card border border-border p-[var(--aras-space-sm)] shadow-card',
-                  TINT[PROGRESS_STYLE[i]!.tint],
-                )}
-              >
-                <dt className="text-caption text-fg-secondary">{p.label.replace(' courses', '').replace(' training', '')}</dt>
-                <dd className="flex flex-col gap-[var(--aras-space-xs)]">
-                  <span className="text-h4 tabular-nums text-fg">
-                    {p.done}
-                    <span className="text-small font-normal text-fg-secondary">/{p.assigned}</span>
-                  </span>
-                  <Bar value={pct(p.done, p.assigned)} color={PROGRESS_STYLE[i]!.color} />
-                  <span className="sr-only">{pct(p.done, p.assigned)}% completed</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-
           <DashCard title="Leaderboard" description="Your team this month" className="flex-1">
-            <ol className="flex flex-1 flex-col gap-[var(--aras-space-2xs)] rounded-control bg-surface-sunken p-[var(--aras-space-xs)]">
+            <ol className="flex flex-1 flex-col justify-around gap-[var(--aras-space-2xs)] rounded-control bg-surface-sunken p-[var(--aras-space-xs)]">
               {leaderboard.map((l, i) => (
                 <li
                   key={l.name}
                   aria-current={l.me ? 'true' : undefined}
                   className={cn(
-                    'flex flex-1 items-center gap-[var(--aras-space-sm)] rounded-control p-[var(--aras-space-xs)]',
+                    'flex items-center gap-[var(--aras-space-sm)] rounded-control p-[var(--aras-space-xs)]',
                     l.me && 'bg-surface ring-1 ring-primary ring-inset',
                   )}
                 >

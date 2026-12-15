@@ -151,6 +151,8 @@ export const LEARNER = {
     { name: 'Priya Raman', points: 1300, me: true },
     { name: 'Steve Paul', points: 1250 },
     { name: 'Logesh Kumar', points: 1050 },
+    { name: 'Anita Joseph', points: 980 },
+    { name: 'Karthik Ravi', points: 910 },
   ],
   certificates: 7,
 };
