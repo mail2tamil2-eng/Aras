@@ -1,4 +1,4 @@
-import { CalendarIcon, CheckCircleIcon, FileIcon, ToastProvider } from '@tamilarasan/aras-ui';
+import { CalendarIcon, CheckCircleIcon, FileIcon, QuoteIcon, ToastProvider } from '@tamilarasan/aras-ui';
 import { AppShell, EmptyState, type AppShellNavGroup } from '@tamilarasan/aras-patterns';
 import { useHashPath } from './router';
 import { AdminRequestDetailPage } from './training/AdminRequestDetailPage';
@@ -71,7 +71,7 @@ function Shell() {
           current: area === 'admin',
           badge: pending,
         },
-        { label: 'Surveys', href: '#/admin/surveys', icon: <FileIcon />, current: area === 'admin-surveys' },
+        { label: 'Surveys', href: '#/admin/surveys', icon: <QuoteIcon />, current: area === 'admin-surveys' },
       ],
     },
   ];

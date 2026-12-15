@@ -224,6 +224,17 @@ export const LongLabels: Story = {
 
 export const BaseBrand: Story = { parameters: { brand: 'base' } };
 
+/** The icon rail. Hover or focus a link to see its name; the dot means the item has a count. */
+export const Collapsed: Story = {
+  args: { defaultCollapsed: true },
+  decorators: [
+    (Story) => {
+      window.localStorage.removeItem('aras-sidebar-collapsed');
+      return <Story />;
+    },
+  ],
+};
+
 export const Mobile: Story = {
   globals: { viewport: { value: 'mobile1', isRotated: false } },
 };

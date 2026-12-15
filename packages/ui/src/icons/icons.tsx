@@ -124,6 +124,13 @@ export const ArrowRightIcon = createIcon('ArrowRight', <path d="M5 12h14M13 6l6 
 export const ArrowUpRightIcon = createIcon('ArrowUpRight', <path d="M7 17 17 7M8 7h9v9" />);
 export const TrendUpIcon = createIcon('TrendUp', <path d="m3 17 6-6 4 4 8-8M15 7h6v6" />);
 export const TrendDownIcon = createIcon('TrendDown', <path d="m3 7 6 6 4-4 8 8M15 17h6v-6" />);
+export const PanelLeftIcon = createIcon(
+  'PanelLeft',
+  <>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M9 4v16" />
+  </>,
+);
 export const MenuIcon = createIcon('Menu', <path d="M4 6h16M4 12h16M4 18h16" />);
 export const BellIcon = createIcon(
   'Bell',
@@ -195,6 +202,7 @@ export const icons = {
   TrendUpIcon,
   TrendDownIcon,
   MenuIcon,
+  PanelLeftIcon,
   BellIcon,
   PencilIcon,
   TrashIcon,

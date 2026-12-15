@@ -930,7 +930,7 @@
       "package": "@tamilarasan/aras-patterns",
       "import": "import { AppShell } from '@tamilarasan/aras-patterns';",
       "status": "beta",
-      "description": "SaaS frame for every product module: light sidebar (brand mark, grouped nav, account card), top bar and a width-capped page.",
+      "description": "SaaS frame for every product module: light collapsible sidebar (brand mark, grouped nav), top bar with notifications and the account menu, and a width-capped page.",
       "props": {
         "logo": "ReactNode",
         "productName": "string",
@@ -943,13 +943,17 @@
         "topBarActions": "ReactNode",
         "footerNav": "{ label, href, icon?, current?, badge? }[]",
         "sidebarNote": "ReactNode",
+        "collapsible": "boolean",
+        "defaultCollapsed": "boolean",
+        "onCollapsedChange": "(collapsed: boolean) => void",
         "children": "ReactNode"
       },
       "a11y": [
         "Skip to main content link",
         "nav aria-label=\"Main\"",
         "aria-current=\"page\" on the current item",
-        "Sidebar becomes a Sheet below lg"
+        "Sidebar becomes a Sheet below lg",
+        "Collapse button has aria-expanded and aria-controls; collapsed links keep their text for screen readers and show it in a tooltip"
       ],
       "doNot": [
         "More than one AppShell per page",
