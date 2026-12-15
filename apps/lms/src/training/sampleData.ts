@@ -20,24 +20,7 @@ const seeds: Seed[] = [
 
 const email = (name: string) => `${name.toLowerCase().split(' ')[0]}@example.com`;
 
-/*
- * The seeds were written with May 2026 dates. Move every date by the same number of days so the
- * newest request was sent yesterday and the demo always looks current. Order and gaps stay the same.
- */
-const LATEST_SEED = new Date('2026-05-16T00:00:00');
-const yesterday = new Date();
-yesterday.setHours(0, 0, 0, 0);
-yesterday.setDate(yesterday.getDate() - 1);
-const SHIFT = Math.round((yesterday.getTime() - LATEST_SEED.getTime()) / 86_400_000);
-const shift = (iso: string) => {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() + SHIFT);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-};
-
-export const sampleRequests: TrainingRequest[] = seeds.map((seed, i) => {
-  const [title, purpose, audience, participants, , , name, , status, note] = seed;
-  const [from, to, submittedOn] = [shift(seed[4]), shift(seed[5]), shift(seed[7])];
+export const sampleRequests: TrainingRequest[] = seeds.map(([title, purpose, audience, participants, from, to, name, submittedOn, status, note], i) => {
   const activity: TrainingRequest['activity'] = [{ at: `${submittedOn}T09:30:00`, by: name, action: 'submitted' }];
   if (status === 'approved') activity.push({ at: `${submittedOn}T15:00:00`, by: 'L&D admin', action: 'approved' });
   if (status === 'rejected') activity.push({ at: `${submittedOn}T15:00:00`, by: 'L&D admin', action: 'rejected', note });

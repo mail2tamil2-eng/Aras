@@ -941,8 +941,6 @@
         "notificationCount": "number",
         "onNotificationsClick": "() => void",
         "topBarActions": "ReactNode",
-        "topBarStart": "ReactNode",
-        "notificationsPanel": "ReactNode",
         "footerNav": "{ label, href, icon?, current?, badge? }[]",
         "sidebarNote": "ReactNode",
         "collapsible": "boolean",
