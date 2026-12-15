@@ -49,6 +49,9 @@ const PAIRS = [
   ['color.shell.item-active-fg', 'color.shell.item-active-bg', TEXT],
   ['color.shell.item-active-fg', 'color.shell.bg', TEXT],
   ['color.shell.focus', 'color.shell.bg', UI],
+  // Chart marks are graphics: 3:1 against the card surface (WCAG 1.4.11).
+  ['color.chart.series-1', 'color.bg.surface', UI],
+  ['color.chart.series-2', 'color.bg.surface', UI],
 ];
 
 function flatten(node, path = [], out = {}) {

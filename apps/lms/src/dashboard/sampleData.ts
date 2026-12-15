@@ -1,0 +1,137 @@
+/**
+ * Sample numbers for the dashboard demo. They follow the AXle Korp "New Dashboard" designs
+ * and are not real usage data. Names are made up.
+ */
+
+export type Period = '7' | '14' | '28';
+export const PERIODS: { value: Period; label: string }[] = [
+  { value: '7', label: 'Last 7 days' },
+  { value: '14', label: 'Last 14 days' },
+  { value: '28', label: 'Last 28 days' },
+];
+
+// Small seeded generator so every period always shows the same numbers.
+function rng(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+export interface ActivityPoint {
+  date: Date;
+  logins: number;
+  completions: number;
+}
+
+export function activity(period: Period): ActivityPoint[] {
+  const days = Number(period);
+  const r = rng(days * 97);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Array.from({ length: days }, (_, i) => {
+    const date = new Date(today.getTime() - (days - 1 - i) * 86_400_000);
+    const weekend = date.getDay() === 0 || date.getDay() === 6;
+    const logins = Math.round((weekend ? 18 : 42) + r() * 22);
+    return { date, logins, completions: Math.round(logins * (0.35 + r() * 0.25)) };
+  });
+}
+
+/** Hours per learner, split by format, for the chosen period. */
+export function learningHours(period: Period) {
+  const scale = { '7': 1, '14': 1.9, '28': 3.7 }[period];
+  return [
+    { label: 'E-learning', hours: 3.5 * scale },
+    { label: 'Classroom', hours: 1.8 * scale },
+    { label: 'Virtual', hours: 1.15 * scale },
+  ];
+}
+
+export function trendingCourses(period: Period) {
+  const scale = { '7': 1, '14': 1.8, '28': 3.4 }[period];
+  return [
+    { title: 'Cybersecurity fundamentals', enrolments: 86 },
+    { title: 'Data analytics with Python', enrolments: 67 },
+    { title: 'Leadership excellence', enrolments: 52 },
+    { title: 'Cloud infrastructure 101', enrolments: 43 },
+    { title: 'Compliance and ethics', enrolments: 31 },
+  ].map((c) => ({ ...c, enrolments: Math.round(c.enrolments * scale) }));
+}
+
+export const ADMIN = {
+  users: { total: 4004, active: 2051, live: 500 },
+  enrolments: { completed: 312, inProgress: 187, notStarted: 94 },
+  catalogue: { total: 248, active: 184, hidden: 16, upcoming: 32, expired: 18, mandatory: 83 },
+  ilt: { completed: 18, upcoming: 6 },
+  attention: {
+    idleUsers: 142,
+    overdueUsers: 56,
+    notEnrolledUsers: 30,
+    expiringCourses: 8,
+    overdueCourses: 23,
+    emptyCourses: 41,
+  },
+  gamification: { certificates: 56, badges: 1264 },
+};
+
+export function topLearners(period: Period) {
+  const scale = { '7': 0.25, '14': 0.5, '28': 1 }[period];
+  return [
+    { name: 'Sarah Johnson', level: 1, points: 2840 },
+    { name: 'Mike Chen', level: 2, points: 2653 },
+    { name: 'Emily Davis', level: 3, points: 2490 },
+  ].map((l) => ({ ...l, points: Math.round(l.points * scale) }));
+}
+
+export type EventType = 'E-learning' | 'Virtual' | 'Classroom' | 'Event';
+export interface LearningEvent {
+  title: string;
+  type: EventType;
+  start: Date;
+  end: Date;
+  seats?: number;
+}
+
+const at = (days: number, hour: number, minute = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  d.setHours(hour, minute, 0, 0);
+  return d;
+};
+
+export const EVENTS: LearningEvent[] = [
+  { title: 'Onboarding webinar', type: 'E-learning', start: at(2, 10), end: at(2, 11, 30), seats: 42 },
+  { title: 'Safety training', type: 'Virtual', start: at(3, 11), end: at(3, 13) },
+  { title: 'Product launch briefing', type: 'Event', start: at(5, 14), end: at(5, 17) },
+  { title: 'Leadership workshop', type: 'Classroom', start: at(9, 9), end: at(9, 17), seats: 18 },
+];
+
+// ---- Learner -----------------------------------------------------------------
+
+export const LEARNER = {
+  resume: { title: 'Data privacy essentials', category: 'Compliance', progress: 10, lessonsLeft: 9 },
+  progress: [
+    { label: 'E-learning courses', done: 21, assigned: 140 },
+    { label: 'Classroom training', done: 4, assigned: 27 },
+    { label: 'Virtual training', done: 17, assigned: 104 },
+  ],
+  dueSoon: [
+    { title: 'Advanced security protocols', progress: 45, daysLeft: 6 },
+    { title: 'Data privacy compliance', progress: 45, daysLeft: 5 },
+    { title: 'Network infrastructure basics', progress: 65, daysLeft: 4 },
+  ],
+  hours: [
+    { label: 'E-learning', hours: 3.5 },
+    { label: 'Classroom', hours: 1.8 },
+    { label: 'Virtual', hours: 1.15 },
+  ],
+  skills: { role: 'L&D manager', achieved: 14, inProgress: 6, notStarted: 4 },
+  leaderboard: [
+    { name: 'Tony Mathew', points: 1450 },
+    { name: 'Priya Raman', points: 1300, me: true },
+    { name: 'Steve Paul', points: 1250 },
+    { name: 'Logesh Kumar', points: 1050 },
+  ],
+  certificates: 7,
+};

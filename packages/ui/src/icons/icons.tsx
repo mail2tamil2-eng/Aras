@@ -131,6 +131,21 @@ export const PanelLeftIcon = createIcon(
     <path d="M9 4v16" />
   </>,
 );
+export const HomeIcon = createIcon(
+  'Home',
+  <>
+    <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" />
+  </>,
+);
+export const LayoutGridIcon = createIcon(
+  'LayoutGrid',
+  <>
+    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+  </>,
+);
 export const MenuIcon = createIcon('Menu', <path d="M4 6h16M4 12h16M4 18h16" />);
 export const BellIcon = createIcon(
   'Bell',
@@ -203,6 +218,8 @@ export const icons = {
   TrendDownIcon,
   MenuIcon,
   PanelLeftIcon,
+  HomeIcon,
+  LayoutGridIcon,
   BellIcon,
   PencilIcon,
   TrashIcon,

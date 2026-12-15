@@ -1,5 +1,15 @@
-import { CalendarIcon, CheckCircleIcon, FileIcon, QuoteIcon, ToastProvider } from '@tamilarasan/aras-ui';
+import {
+  CalendarIcon,
+  CheckCircleIcon,
+  FileIcon,
+  HomeIcon,
+  LayoutGridIcon,
+  QuoteIcon,
+  ToastProvider,
+} from '@tamilarasan/aras-ui';
 import { AppShell, EmptyState, type AppShellNavGroup } from '@tamilarasan/aras-patterns';
+import { AdminDashboardPage } from './dashboard/AdminDashboardPage';
+import { LearnerHomePage } from './dashboard/LearnerHomePage';
 import { useHashPath } from './router';
 import { AdminRequestDetailPage } from './training/AdminRequestDetailPage';
 import { AdminRequestsPage } from './training/AdminRequestsPage';
@@ -17,7 +27,9 @@ import { TakeSurveyPage } from './survey/TakeSurveyPage';
 
 function route(path: string) {
   let m: RegExpMatchArray | null;
-  if (path === '/' || path === '/admin/training-requests') return { area: 'admin', page: <AdminRequestsPage /> };
+  if (path === '/' || path === '/admin') return { area: 'admin-dashboard', page: <AdminDashboardPage /> };
+  if (path === '/home') return { area: 'home', page: <LearnerHomePage /> };
+  if (path === '/admin/training-requests') return { area: 'admin', page: <AdminRequestsPage /> };
   if ((m = path.match(/^\/admin\/training-requests\/([\w-]+)$/)))
     return { area: 'admin', page: <AdminRequestDetailPage id={m[1]!} /> };
   if (path === '/training-requests') return { area: 'mine', page: <MyRequestsPage /> };
@@ -57,6 +69,7 @@ function Shell() {
     {
       label: 'Learning',
       items: [
+        { label: 'Home', href: '#/home', icon: <HomeIcon />, current: area === 'home' },
         { label: 'My requests', href: '#/training-requests', icon: <FileIcon />, current: area === 'mine', badge: needsReply },
         { label: 'My surveys', href: '#/surveys', icon: <CheckCircleIcon />, current: area === 'my-surveys', badge: surveysToDo },
       ],
@@ -64,6 +77,7 @@ function Shell() {
     {
       label: 'Admin',
       items: [
+        { label: 'Dashboard', href: '#/admin', icon: <LayoutGridIcon />, current: area === 'admin-dashboard' },
         {
           label: 'Training requests',
           href: '#/admin/training-requests',

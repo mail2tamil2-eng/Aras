@@ -66,6 +66,13 @@
   --color-shell-border: var(--aras-color-shell-border);
   --color-shell-focus: var(--aras-color-shell-focus);
 
+  /* Charts: series colours are validated for colour-blind separation. Never use status colours as series. */
+  --color-chart-1: var(--aras-color-chart-series-1);
+  --color-chart-2: var(--aras-color-chart-series-2);
+  --color-chart-1-subtle: var(--aras-color-chart-series-1-subtle);
+  --color-chart-track: var(--aras-color-chart-track);
+  --color-chart-grid: var(--aras-color-chart-grid);
+
   /* Status */
   --color-success-fg: var(--aras-color-status-success-fg);
   --color-success-bg: var(--aras-color-status-success-bg);

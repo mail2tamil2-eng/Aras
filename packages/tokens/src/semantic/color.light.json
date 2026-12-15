@@ -73,6 +73,13 @@
       "item-active-fg": { "$value": "{palette.blue.700}", "$description": "Text and icon of the current page" },
       "border": { "$value": "{palette.gray.200}", "$description": "Dividers between the shell and the page" },
       "focus": { "$value": "{palette.blue.600}", "$description": "Focus ring on the shell" }
+    },
+    "chart": {
+      "series-1": { "$value": "{palette.blue.600}", "$description": "First data series (validated with series-2 for colour-blind separation)" },
+      "series-2": { "$value": "{palette.orange.600}", "$description": "Second data series" },
+      "series-1-subtle": { "$value": "{palette.blue.300}", "$description": "Lighter step of series-1 for an ordered second state, e.g. In progress" },
+      "track": { "$value": "{palette.gray.200}", "$description": "Empty part of a bar or meter" },
+      "grid": { "$value": "{palette.gray.200}", "$description": "Gridlines. Keep them quiet" }
     }
   }
 }

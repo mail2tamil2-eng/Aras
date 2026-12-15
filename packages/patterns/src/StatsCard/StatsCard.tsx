@@ -87,6 +87,8 @@ export function StatsCard({
         </p>
       )}
 
+      {change == null && comparison && <p className="text-small text-fg-secondary">{comparison}</p>}
+
       {subStats && subStats.length > 0 && (
         <dl className="flex flex-col">
           {subStats.map((s) => (

@@ -41,6 +41,10 @@
       "item-active-fg": { "$value": "{palette.navy.800}" },
       "border": { "$value": "{palette.gray.200}" },
       "focus": { "$value": "{palette.cobalt.600}" }
+    },
+    "chart": {
+      "series-1": { "$value": "{palette.cobalt.600}" },
+      "series-1-subtle": { "$value": "{palette.cobalt.300}" }
     }
   }
 }

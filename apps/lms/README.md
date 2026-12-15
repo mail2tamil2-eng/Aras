@@ -6,6 +6,7 @@ Each module keeps its features; only the look, structure and accessibility chang
 | Module | Routes | Status |
 |---|---|---|
 | Training requests | `#/training-requests` (manager), `#/admin/training-requests` (admin) | Done |
+| Dashboards | `#/admin` (admin, also `#/`), `#/home` (learner) | Done |
 | Surveys | `#/surveys` (learner: list, take, my answers), `#/admin/surveys` (admin: list, builder, results) | Done |
 
 ## Run it
