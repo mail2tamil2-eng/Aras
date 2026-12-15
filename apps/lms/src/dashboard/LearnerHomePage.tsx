@@ -129,13 +129,13 @@ export function LearnerHomePage() {
           </dl>
 
           <DashCard title="Leaderboard" description="Your team this month" className="flex-1">
-            <ol className="flex flex-col gap-[var(--aras-space-2xs)] rounded-control bg-surface-sunken p-[var(--aras-space-xs)]">
+            <ol className="flex flex-1 flex-col gap-[var(--aras-space-2xs)] rounded-control bg-surface-sunken p-[var(--aras-space-xs)]">
               {leaderboard.map((l, i) => (
                 <li
                   key={l.name}
                   aria-current={l.me ? 'true' : undefined}
                   className={cn(
-                    'flex items-center gap-[var(--aras-space-sm)] rounded-control p-[var(--aras-space-xs)]',
+                    'flex flex-1 items-center gap-[var(--aras-space-sm)] rounded-control p-[var(--aras-space-xs)]',
                     l.me && 'bg-surface ring-1 ring-primary ring-inset',
                   )}
                 >
@@ -162,6 +162,19 @@ export function LearnerHomePage() {
                 </li>
               ))}
             </ol>
+            {(() => {
+              const me = leaderboard.findIndex((l) => l.me);
+              const ahead = leaderboard[me - 1];
+              if (me < 0) return null;
+              return (
+                <p className="mt-[var(--aras-space-md)] flex items-center gap-[var(--aras-space-xs)] rounded-control bg-tint-blue px-[var(--aras-space-sm)] py-[var(--aras-space-xs)] text-small text-fg">
+                  <SparkleIcon aria-hidden="true" className="size-4 shrink-0 text-brand" />
+                  {ahead
+                    ? `${num(ahead.points - leaderboard[me]!.points)} points to pass ${ahead.name.split(' ')[0]}`
+                    : 'You are top of your team'}
+                </p>
+              );
+            })()}
           </DashCard>
         </div>
 
@@ -197,7 +210,7 @@ export function LearnerHomePage() {
             </CardContent>
           </Card>
 
-          <DashCard title="Your to-dos" className="flex-1">
+          <DashCard title="Your to-dos" className="flex-1" contentClassName="gap-[var(--aras-space-md)]">
             <ul className="flex flex-col gap-[var(--aras-space-xs)]">
               {todos.map((t) => (
                 <li key={t.label}>
@@ -219,7 +232,7 @@ export function LearnerHomePage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-[var(--aras-space-md)] flex items-center gap-[var(--aras-space-xs)] rounded-control bg-tint-amber px-[var(--aras-space-sm)] py-[var(--aras-space-xs)] text-small text-fg">
+            <p className="mt-auto flex items-center gap-[var(--aras-space-xs)] rounded-control bg-tint-amber px-[var(--aras-space-sm)] py-[var(--aras-space-xs)] text-small text-fg">
               <SparkleIcon aria-hidden="true" className="size-4 shrink-0 text-warning-fg" />
               {certificates} certificates earned so far
             </p>
@@ -230,7 +243,7 @@ export function LearnerHomePage() {
         <DashCard
           title="My skills"
           description="Your progress on the skills for your role"
-          contentClassName="flex flex-col gap-[var(--aras-space-md)]"
+          contentClassName="justify-between gap-[var(--aras-space-md)]"
         >
           <div className="flex items-start gap-[var(--aras-space-sm)] rounded-control border border-border bg-surface-sunken p-[var(--aras-space-sm)]">
             <span
@@ -274,14 +287,14 @@ export function LearnerHomePage() {
 
         <div id="due-soon" className="scroll-mt-20">
           <DashCard title="Courses due soon" description="Finish these in the next 7 days" className="h-full">
-            <ul className="flex flex-col gap-[var(--aras-space-xs)]">
+            <ul className="flex flex-1 flex-col gap-[var(--aras-space-xs)]">
               {dueSoon.map((c) => {
                 const due = new Date();
                 due.setDate(due.getDate() + c.daysLeft);
                 return (
                   <li
                     key={c.title}
-                    className="flex flex-col gap-[var(--aras-space-xs)] rounded-control bg-surface-sunken p-[var(--aras-space-sm)]"
+                    className="flex flex-1 flex-col justify-center gap-[var(--aras-space-xs)] rounded-control bg-surface-sunken p-[var(--aras-space-sm)]"
                   >
                     <div className="flex items-start justify-between gap-[var(--aras-space-sm)]">
                       <p className="text-small font-semibold text-fg">{c.title}</p>

@@ -39,7 +39,7 @@ function RiskRow({
   tone: 'danger' | 'warning' | 'neutral';
 }) {
   return (
-    <li className="flex items-center gap-[var(--aras-space-sm)] rounded-control bg-surface-sunken px-[var(--aras-space-md)] py-[var(--aras-space-sm)]">
+    <li className="flex flex-1 items-center gap-[var(--aras-space-sm)] rounded-control bg-surface-sunken px-[var(--aras-space-md)] py-[var(--aras-space-sm)]">
       <span
         aria-hidden="true"
         className={cn(
@@ -190,7 +190,7 @@ export function AdminDashboardPage() {
         <DashCard
           title="Learners at risk"
           action={<PeriodSelect id="risk-period" value={riskPeriod} onChange={setRiskPeriod} />}
-          contentClassName="flex flex-col gap-[var(--aras-space-md)]"
+          contentClassName="justify-between gap-[var(--aras-space-md)]"
         >
           <ul className="flex flex-col gap-[var(--aras-space-xs)]">
             <RiskRow
@@ -221,7 +221,7 @@ export function AdminDashboardPage() {
         </DashCard>
 
         <DashCard title="Courses at risk">
-          <ul className="flex flex-col gap-[var(--aras-space-xs)]">
+          <ul className="flex flex-1 flex-col gap-[var(--aras-space-xs)]">
             <RiskRow
               icon={<ClockIcon />}
               label="Closing in 7 days"
@@ -247,7 +247,7 @@ export function AdminDashboardPage() {
         </DashCard>
 
         <DashCard title="Learning hours" description="Per learner, last 7 days">
-          <HoursBreakdown hours={hours} />
+          <HoursBreakdown hours={hours} byDay={false} />
         </DashCard>
       </div>
 

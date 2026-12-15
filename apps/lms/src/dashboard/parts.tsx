@@ -13,6 +13,7 @@ import {
   cn,
 } from '@tamilarasan/aras-ui';
 import { BG, type SeriesColor } from './charts';
+import { dailyLearningHours } from './sampleData';
 import { formatHours, num } from './store';
 import type { EventType, LearningEvent } from './sampleData';
 
@@ -64,7 +65,7 @@ export function DashCard({
           </a>
         )}
       </CardHeader>
-      <CardContent className={cn('flex-1', contentClassName)}>{children}</CardContent>
+      <CardContent className={cn('flex flex-1 flex-col', contentClassName)}>{children}</CardContent>
     </Card>
   );
 }
@@ -86,7 +87,7 @@ const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digi
 
 export function EventList({ events }: { events: LearningEvent[] }) {
   return (
-    <ul className="flex flex-col divide-y divide-border">
+    <ul className="flex flex-1 flex-col justify-between divide-y divide-border">
       {events.map((e) => (
         <li key={e.title} className="flex gap-[var(--aras-space-md)] py-[var(--aras-space-sm)] first:pt-0 last:pb-0">
           <span
@@ -144,10 +145,10 @@ const HOUR_TINTS: Tint[] = ['blue', 'green', 'cyan'];
 const HOUR_ICONS = [<PlayIcon key="e" />, <UserIcon key="c" />, <CalendarIcon key="v" />];
 
 /** Total learning time, a stacked bar by format, and one row per format. */
-export function HoursBreakdown({ hours }: { hours: { label: string; hours: number }[] }) {
+export function HoursBreakdown({ hours, byDay = true }: { hours: { label: string; hours: number }[]; byDay?: boolean }) {
   const total = hours.reduce((a, h) => a + h.hours, 0) || 1;
   return (
-    <div className="flex flex-col gap-[var(--aras-space-md)]">
+    <div className="flex flex-1 flex-col gap-[var(--aras-space-md)]">
       <p className="text-h2 tabular-nums text-fg">{formatHours(total)}</p>
       <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-pill">
         {hours.map((h, i) => (
@@ -174,6 +175,47 @@ export function HoursBreakdown({ hours }: { hours: { label: string; hours: numbe
           </div>
         ))}
       </dl>
+      {byDay && <DailyHours hours={hours} />}
     </div>
+  );
+}
+
+const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
+const weekdayLong = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+
+/** Stacked columns, one per day. Grows to fill the card; the text version is for screen readers. */
+function DailyHours({ hours }: { hours: { label: string; hours: number }[] }) {
+  const days = dailyLearningHours(hours);
+  const max = Math.max(...days.map((d) => d.parts.reduce((a, b) => a + b, 0)), 0.1);
+  return (
+    <figure className="flex min-h-36 flex-1 flex-col gap-[var(--aras-space-xs)] border-t border-border pt-[var(--aras-space-md)]">
+      <figcaption className="text-caption text-fg-secondary">
+        By day
+        <span className="sr-only">
+          : {days.map((d) => `${weekdayLong.format(d.date)} ${formatHours(d.parts.reduce((a, b) => a + b, 0))}`).join(', ')}
+        </span>
+      </figcaption>
+      <div aria-hidden="true" className="flex flex-1 items-stretch justify-between gap-[var(--aras-space-xs)]">
+        {days.map((d) => {
+          const sum = d.parts.reduce((a, b) => a + b, 0);
+          return (
+            <div key={d.date.toISOString()} className="flex flex-1 flex-col items-center gap-1">
+              <div className="flex w-full max-w-8 flex-1 flex-col justify-end">
+                <div
+                  className="flex flex-col-reverse gap-px overflow-hidden rounded-t-control"
+                  style={{ height: `${(sum / max) * 100}%` }}
+                >
+                  {d.parts.map((v, i) =>
+                    v > 0 ? <span key={i} className={BG[HOUR_COLORS[i % 3]!]} style={{ flexGrow: v }} /> : null,
+                  )}
+                </div>
+                {sum === 0 && <span className="h-0.5 rounded-pill bg-chart-track" />}
+              </div>
+              <span className="text-caption text-fg-secondary">{weekday.format(d.date)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </figure>
   );
 }

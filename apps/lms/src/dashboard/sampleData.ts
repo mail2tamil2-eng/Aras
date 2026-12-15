@@ -48,6 +48,23 @@ export function learningHours(period: Period) {
   ];
 }
 
+/** Splits each format's hours over the last 7 days (sample pattern: less at weekends). */
+export function dailyLearningHours(hours: { label: string; hours: number }[]) {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const weights = [
+    [0.2, 0.18, 0.16, 0.2, 0.14, 0.06, 0.06],
+    [0, 0.45, 0, 0, 0.55, 0, 0],
+    [0.3, 0, 0.35, 0, 0.35, 0, 0],
+  ];
+  return Array.from({ length: 7 }, (_, d) => {
+    const date = new Date(today.getTime() - (6 - d) * 86_400_000);
+    // Weight by weekday so weekends stay light whatever today is.
+    const w = (date.getDay() + 6) % 7;
+    return { date, parts: hours.map((h, i) => h.hours * (weights[i % 3]![w] ?? 0)) };
+  });
+}
+
 export function trendingCourses(period: Period) {
   const scale = { '7': 1, '14': 1.8, '28': 3.4 }[period];
   return [

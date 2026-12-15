@@ -306,7 +306,7 @@ export function BarList({
   const max = Math.max(...items.map((i) => i.value), 1);
   const List = ordered ? 'ol' : 'ul';
   return (
-    <List aria-label={label} className="flex flex-col gap-[var(--aras-space-md)]">
+    <List aria-label={label} className="flex flex-1 flex-col justify-between gap-[var(--aras-space-md)]">
       {items.map((it, i) => (
         <li key={it.key ?? i} className="flex flex-col gap-[var(--aras-space-2xs)]">
           <div className="flex items-baseline justify-between gap-[var(--aras-space-md)] text-small">
@@ -412,7 +412,7 @@ export function Donut({
   const gap = parts.length > 1 ? 1.5 : 0;
   let offset = 0;
   return (
-    <div className="flex flex-col gap-[var(--aras-space-lg)]">
+    <div className="flex flex-1 flex-col justify-around gap-[var(--aras-space-lg)]">
       <div className="relative mx-auto size-40">
         <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full -rotate-90">
           <circle cx="50" cy="50" r={r} fill="none" strokeWidth="14" className="stroke-chart-track" />
@@ -467,8 +467,8 @@ export function ColumnChart({ label, items, height = 220 }: { label: string; ite
   const top = Math.ceil(max / step) * step;
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).reverse();
   return (
-    <figure className="flex flex-col gap-[var(--aras-space-xs)]">
-      <div className="flex gap-[var(--aras-space-xs)]" style={{ height }} aria-hidden="true">
+    <figure className="flex flex-1 flex-col gap-[var(--aras-space-xs)]">
+      <div className="flex flex-1 gap-[var(--aras-space-xs)]" style={{ minHeight: height }} aria-hidden="true">
         <div className="flex flex-col justify-between pb-8 text-caption tabular-nums text-fg-secondary">
           {ticks.map((t) => (
             <span key={t} className="-translate-y-1/2 leading-none first:translate-y-0 last:translate-y-0">
