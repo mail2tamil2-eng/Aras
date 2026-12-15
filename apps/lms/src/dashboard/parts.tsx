@@ -1,16 +1,14 @@
 import * as React from 'react';
-import {
-  ArrowRightIcon,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Chip,
-  Skeleton,
-  cn,
-} from '@tamilarasan/aras-ui';
-import type { LearningEvent } from './sampleData';
+import { ArrowRightIcon, Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton, cn } from '@tamilarasan/aras-ui';
+import type { EventType, LearningEvent } from './sampleData';
+
+/** Soft tint per event type, so the list is easy to scan. Text stays in text colours. */
+export const EVENT_TINT: Record<EventType, string> = {
+  'E-learning': 'bg-tint-blue',
+  Virtual: 'bg-tint-amber',
+  Classroom: 'bg-tint-green',
+  Event: 'bg-tint-violet',
+};
 
 /** Dashboard card: title, optional description and a "View all" link in the corner. */
 export function DashCard({
@@ -79,7 +77,10 @@ export function EventList({ events }: { events: LearningEvent[] }) {
         <li key={e.title} className="flex gap-[var(--aras-space-md)] py-[var(--aras-space-sm)] first:pt-0 last:pb-0">
           <span
             aria-hidden="true"
-            className="flex w-12 shrink-0 flex-col items-center justify-center rounded-control bg-brand-subtle py-[var(--aras-space-2xs)] text-brand"
+            className={cn(
+              'flex w-12 shrink-0 flex-col items-center justify-center rounded-control py-[var(--aras-space-2xs)] text-fg',
+              EVENT_TINT[e.type],
+            )}
           >
             <span className="text-h4 font-semibold leading-none tabular-nums">{day.format(e.start)}</span>
             <span className="text-caption">{month.format(e.start)}</span>
@@ -87,7 +88,9 @@ export function EventList({ events }: { events: LearningEvent[] }) {
           <div className="flex min-w-0 flex-1 flex-col gap-[var(--aras-space-2xs)]">
             <div className="flex flex-wrap items-center justify-between gap-[var(--aras-space-xs)]">
               <p className="text-small font-semibold text-fg">{e.title}</p>
-              <Chip size="sm">{e.type}</Chip>
+              <span className={cn('rounded-pill px-[var(--aras-space-xs)] text-caption text-fg', EVENT_TINT[e.type])}>
+                {e.type}
+              </span>
             </div>
             <p className="text-caption text-fg-secondary">
               <span className="sr-only">{dateLong.format(e.start)}, </span>

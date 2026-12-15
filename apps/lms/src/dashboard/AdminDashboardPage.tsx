@@ -1,27 +1,125 @@
 import * as React from 'react';
-import { AlertCircleIcon, Avatar, CalendarIcon, ClockIcon, FileIcon, Select, UserIcon, cn } from '@tamilarasan/aras-ui';
-import { EmptyState, PageHeader, StatsCard } from '@tamilarasan/aras-patterns';
-import { useTrainingStore } from '../training/store';
-import { BarList, LineChart, SegmentedBar } from './charts';
+import {
+  AlertCircleIcon,
+  Avatar,
+  CalendarIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  FileIcon,
+  PlayIcon,
+  Select,
+  SparkleIcon,
+  UserIcon,
+  XCircleIcon,
+  cn,
+} from '@tamilarasan/aras-ui';
+import { EmptyState, PageHeader } from '@tamilarasan/aras-patterns';
+import { BG, BarList, ColumnChart, Donut, LineChart, type SeriesColor } from './charts';
 import { CardSkeletons, DashCard, EventList } from './parts';
-import { ADMIN, EVENTS, PERIODS, activity, topLearners, learningHours, trendingCourses, type Period } from './sampleData';
-import { formatHours, num, pct, useDashboardLoad } from './store';
+import { ADMIN, EVENTS, PERIODS, activity, learningHours, topLearners, trendingCourses, type Period } from './sampleData';
+import { formatHours, num, useDashboardLoad } from './store';
 
 const short = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 const long = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
+type Tint = 'blue' | 'green' | 'cyan' | 'violet' | 'amber' | 'red';
+// Full class names so Tailwind can find them.
+const TINT: Record<Tint, string> = {
+  blue: 'bg-tint-blue',
+  green: 'bg-tint-green',
+  cyan: 'bg-tint-cyan',
+  violet: 'bg-tint-violet',
+  amber: 'bg-tint-amber',
+  red: 'bg-tint-red',
+};
+
+/** A number on a soft tinted tile. The tint groups tiles; the label says what the number is. */
+function Tile({ value, label, tint }: { value: number | string; label: string; tint: Tint }) {
+  return (
+    <div className={cn('flex flex-col gap-0.5 rounded-control px-[var(--aras-space-sm)] py-[var(--aras-space-sm)]', TINT[tint])}>
+      <dt className="order-2 text-small text-fg-secondary">{label}</dt>
+      <dd className="order-1 text-h4 tabular-nums text-fg">{typeof value === 'number' ? num(value) : value}</dd>
+    </div>
+  );
+}
+
+function SubHeading({ children }: { children: React.ReactNode }) {
+  return <h3 className="text-body font-semibold text-fg">{children}</h3>;
+}
+
+/** A row with an icon, a label and a big number, for the "at risk" lists. */
+function RiskRow({
+  icon,
+  label,
+  note,
+  value,
+  tone,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  note?: string;
+  value: number;
+  tone: 'danger' | 'warning' | 'neutral';
+}) {
+  return (
+    <li className="flex items-center gap-[var(--aras-space-sm)] rounded-control bg-surface-sunken px-[var(--aras-space-md)] py-[var(--aras-space-sm)]">
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex shrink-0 [&>svg]:size-5',
+          tone === 'danger' ? 'text-danger-fg' : tone === 'warning' ? 'text-warning-fg' : 'text-fg-secondary',
+        )}
+      >
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-small font-medium text-fg">{label}</span>
+        {note && <span className="text-caption text-fg-secondary">{note}</span>}
+      </span>
+      <span
+        className={cn(
+          'text-h4 tabular-nums',
+          tone === 'danger' ? 'text-danger-fg' : tone === 'warning' ? 'text-warning-fg' : 'text-fg',
+        )}
+      >
+        {num(value)}
+      </span>
+    </li>
+  );
+}
+
+function PeriodSelect({ id, value, onChange }: { id: string; value: Period; onChange: (p: Period) => void }) {
+  return (
+    <div className="w-36 shrink-0">
+      <Select
+        id={id}
+        label="Period"
+        hideLabel
+        size="sm"
+        value={value}
+        onChange={(e) => onChange(e.target.value as Period)}
+        options={PERIODS}
+      />
+    </div>
+  );
+}
+
+const HOUR_COLORS: SeriesColor[] = ['chart-1', 'chart-2', 'chart-3'];
+const HOUR_ICONS = [<PlayIcon key="e" />, <UserIcon key="c" />, <CalendarIcon key="v" />];
+const TREND_COLORS: SeriesColor[] = ['chart-2', 'chart-1', 'chart-3', 'chart-4', 'chart-neutral'];
+
 export function AdminDashboardPage() {
   const { state, reload } = useDashboardLoad();
-  const { requests } = useTrainingStore();
-  const [period, setPeriod] = React.useState<Period>('7');
-  const periodLabel = PERIODS.find((p) => p.value === period)!.label.toLowerCase();
+  const [activityPeriod, setActivityPeriod] = React.useState<Period>('7');
+  const [riskPeriod, setRiskPeriod] = React.useState<Period>('7');
+  const activityLabel = PERIODS.find((p) => p.value === activityPeriod)!.label.toLowerCase();
 
-  const points = React.useMemo(() => activity(period), [period]);
-  const hours = learningHours(period);
+  const points = React.useMemo(() => activity(activityPeriod), [activityPeriod]);
+  const hours = learningHours('7');
   const totalHours = hours.reduce((a, h) => a + h.hours, 0);
-  const pending = requests.filter((r) => r.status === 'pending').length;
-  const { users, enrolments, catalogue, ilt, attention, gamification } = ADMIN;
+  const { users, enrolments, catalogue, ilt, attention, gamification, distribution } = ADMIN;
   const enrolled = enrolments.completed + enrolments.inProgress + enrolments.notStarted;
+  const riskScale = { '7': 1, '14': 1.6, '28': 2.4 }[riskPeriod];
 
   const header = (
     <PageHeader
@@ -50,217 +148,240 @@ export function AdminDashboardPage() {
       <>
         {header}
         <div
-          className="grid grid-cols-2 gap-[var(--aras-space-md)] lg:grid-cols-4"
+          className="grid grid-cols-1 gap-[var(--aras-space-md)] md:grid-cols-2 xl:grid-cols-3"
+          role="status"
           aria-busy="true"
           aria-label="Loading dashboard"
         >
-          <CardSkeletons count={4} className="h-28" />
-        </div>
-        <div className="grid gap-[var(--aras-space-md)] lg:grid-cols-3">
-          <CardSkeletons count={3} />
+          <CardSkeletons count={6} className="h-80" />
         </div>
       </>
     );
-
-  const attentionRows = [
-    {
-      label: 'Training requests to review',
-      note: 'Waiting for your decision',
-      value: pending,
-      icon: <FileIcon />,
-      href: '#/admin/training-requests',
-      tone: 'brand',
-    },
-    {
-      label: 'Overdue learners',
-      note: 'Past a course due date',
-      value: attention.overdueUsers,
-      icon: <AlertCircleIcon />,
-      tone: 'danger',
-    },
-    {
-      label: 'Courses expiring in 7 days',
-      note: 'Learners still in progress',
-      value: attention.expiringCourses,
-      icon: <ClockIcon />,
-      tone: 'warning',
-    },
-    { label: 'Idle learners', note: 'No sign-in in the last 7 days', value: attention.idleUsers, icon: <UserIcon /> },
-    { label: 'Learners not enrolled', note: 'No course assigned yet', value: attention.notEnrolledUsers, icon: <UserIcon /> },
-    {
-      label: 'Courses with no learners',
-      note: 'Published but not assigned',
-      value: attention.emptyCourses,
-      icon: <CalendarIcon />,
-    },
-  ] as const;
 
   return (
     <>
       {header}
 
-      {/* Right now: totals that do not depend on the period filter. */}
-      <div className="grid grid-cols-1 gap-[var(--aras-space-md)] sm:grid-cols-2 xl:grid-cols-4">
-        <StatsCard
-          label="Active learners"
-          value={num(users.active)}
-          layout="progress"
-          percent={pct(users.active, users.total)}
-          comparison={`${pct(users.active, users.total)}% of ${num(users.total)} users`}
-        />
-        <StatsCard
-          label="Course completion"
-          value={`${pct(enrolments.completed, enrolled)}%`}
-          layout="ring"
-          percent={pct(enrolments.completed, enrolled)}
-          comparison={`${num(enrolments.completed)} of ${num(enrolled)} enrolments`}
-        />
-        <StatsCard label="Signed in now" value={num(users.live)} comparison="Learners using the platform" />
-        <StatsCard
-          label="Achievements"
-          value={num(gamification.certificates)}
-          comparison={`Certificates issued, plus ${num(gamification.badges)} badges`}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 gap-[var(--aras-space-md)] lg:grid-cols-3">
-        <DashCard title="Needs attention" description="Start here: these need an action." className="lg:col-span-2">
-          <ul className="grid grid-cols-1 gap-x-[var(--aras-space-lg)] md:grid-cols-2 md:grid-flow-col md:grid-rows-3 [&>li]:border-b [&>li]:border-border [&>li:last-child]:border-b-0 md:[&>li:nth-child(3n)]:border-b-0">
-            {attentionRows.map((r) => {
-              const body = (
-                <>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'flex size-8 shrink-0 items-center justify-center rounded-control [&>svg]:size-4',
-                      'tone' in r && r.tone === 'danger'
-                        ? 'bg-danger-bg text-danger-fg'
-                        : 'tone' in r && r.tone === 'warning'
-                          ? 'bg-warning-bg text-warning-fg'
-                          : 'tone' in r && r.tone === 'brand'
-                            ? 'bg-brand-subtle text-brand'
-                            : 'bg-surface-sunken text-fg-secondary',
-                    )}
-                  >
-                    {r.icon}
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className={cn('text-small font-medium', 'href' in r ? 'text-link group-hover:underline' : 'text-fg')}>
-                      {r.label}
-                    </span>
-                    <span className="text-caption text-fg-secondary">{r.note}</span>
-                  </span>
-                  <span className="text-h4 font-semibold tabular-nums text-fg">{num(r.value)}</span>
-                </>
-              );
-              return (
-                <li key={r.label}>
-                  {'href' in r ? (
-                    <a
-                      href={r.href}
-                      className="group flex items-center gap-[var(--aras-space-sm)] rounded-control py-[var(--aras-space-sm)] focus-visible:outline-2 focus-visible:outline-focus"
-                    >
-                      {body}
-                    </a>
-                  ) : (
-                    <div className="flex items-center gap-[var(--aras-space-sm)] py-[var(--aras-space-sm)]">{body}</div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+      <div className="grid grid-cols-1 gap-[var(--aras-space-md)] md:grid-cols-2 xl:grid-cols-3">
+        {/* Row 1: catalogue and completion */}
+        <DashCard title="Course overview" contentClassName="flex flex-col gap-[var(--aras-space-md)]">
+          <dl className="grid grid-cols-3 gap-[var(--aras-space-xs)]">
+            <Tile value={catalogue.total} label="Total" tint="blue" />
+            <Tile value={catalogue.active} label="Active" tint="green" />
+            <Tile value={catalogue.hidden} label="Hidden" tint="violet" />
+          </dl>
+          <dl className="grid grid-cols-2 gap-[var(--aras-space-xs)]">
+            <Tile value={catalogue.upcoming} label="Upcoming" tint="amber" />
+            <Tile value={catalogue.expired} label="Expired" tint="red" />
+          </dl>
+          <p className="flex items-center gap-[var(--aras-space-2xs)] self-start rounded-pill bg-danger-bg px-[var(--aras-space-xs)] py-0.5 text-caption text-danger-fg">
+            <AlertCircleIcon aria-hidden="true" className="size-3.5" />
+            {num(catalogue.mandatory)} mandatory courses
+          </p>
+          <div className="flex flex-col gap-[var(--aras-space-xs)] border-t border-border pt-[var(--aras-space-md)]">
+            <SubHeading>Classroom sessions</SubHeading>
+            <dl className="grid grid-cols-2 gap-[var(--aras-space-xs)]">
+              <Tile value={ilt.completed} label="Completed" tint="green" />
+              <Tile value={ilt.upcoming} label="Upcoming" tint="blue" />
+            </dl>
+          </div>
         </DashCard>
 
-        <DashCard title="Enrolment status" description={`${num(enrolled)} course enrolments`}>
-          <SegmentedBar
-            label="Enrolments by status"
+        <DashCard title="Course completion">
+          <Donut
+            label="Course enrolments by status"
+            total={enrolled}
             parts={[
-              { label: 'Completed', value: enrolments.completed, tone: 'strong' },
-              { label: 'In progress', value: enrolments.inProgress, tone: 'subtle' },
-              { label: 'Not started', value: enrolments.notStarted, tone: 'track' },
+              { label: 'Completed', value: enrolments.completed, color: 'chart-2' },
+              { label: 'In progress', value: enrolments.inProgress, color: 'chart-1' },
+              { label: 'Not started', value: enrolments.notStarted, color: 'chart-neutral' },
             ]}
           />
         </DashCard>
-      </div>
 
-      <div className="grid grid-cols-1 gap-[var(--aras-space-md)] lg:grid-cols-3">
+        <DashCard title="Enrolments" description={`${num(enrolled)} course enrolments`}>
+          <ColumnChart
+            label="Enrolments by status"
+            height={260}
+            items={[
+              { label: 'Enrolled', value: enrolled, color: 'chart-1' },
+              { label: 'Completed', value: enrolments.completed, color: 'chart-2' },
+              { label: 'In progress', value: enrolments.inProgress, color: 'chart-3' },
+              { label: 'Not started', value: enrolments.notStarted, color: 'chart-neutral' },
+            ]}
+          />
+        </DashCard>
+
+        {/* Row 2: people and courses at risk, learning time */}
         <DashCard
-          title="Course catalogue"
-          description={`${num(catalogue.total)} courses, ${num(catalogue.mandatory)} of them mandatory`}
-          className="lg:col-span-2"
+          title="Learners at risk"
+          action={<PeriodSelect id="risk-period" value={riskPeriod} onChange={setRiskPeriod} />}
+          contentClassName="flex flex-col gap-[var(--aras-space-md)]"
         >
-          <dl className="grid grid-cols-2 gap-[var(--aras-space-sm)] sm:grid-cols-3">
-            {[
-              ['Active courses', catalogue.active],
-              ['Upcoming', catalogue.upcoming],
-              ['Hidden', catalogue.hidden],
-              ['Expired', catalogue.expired],
-              ['Classroom done', ilt.completed],
-              ['Classroom next', ilt.upcoming],
-            ].map(([k, v]) => (
+          <ul className="flex flex-col gap-[var(--aras-space-xs)]">
+            <RiskRow
+              icon={<UserIcon />}
+              label="Idle learners"
+              value={Math.round(attention.idleUsers * riskScale)}
+              tone="warning"
+            />
+            <RiskRow
+              icon={<AlertCircleIcon />}
+              label="Overdue learners"
+              value={Math.round(attention.overdueUsers * riskScale)}
+              tone="danger"
+            />
+          </ul>
+          <p className="flex items-center gap-[var(--aras-space-2xs)] self-start rounded-pill bg-danger-bg px-[var(--aras-space-xs)] py-0.5 text-caption text-danger-fg">
+            <XCircleIcon aria-hidden="true" className="size-3.5" />
+            {num(attention.notEnrolledUsers)} learners not enrolled
+          </p>
+          <div className="flex flex-col gap-[var(--aras-space-xs)] border-t border-border pt-[var(--aras-space-md)]">
+            <SubHeading>Users</SubHeading>
+            <dl className="grid grid-cols-3 gap-[var(--aras-space-xs)]">
+              <Tile value={users.total} label="Total" tint="blue" />
+              <Tile value={users.active} label="Active" tint="green" />
+              <Tile value={users.live} label="Online now" tint="violet" />
+            </dl>
+          </div>
+        </DashCard>
+
+        <DashCard title="Courses at risk">
+          <ul className="flex flex-col gap-[var(--aras-space-xs)]">
+            <RiskRow
+              icon={<ClockIcon />}
+              label="Closing in 7 days"
+              note="Learners still in progress"
+              value={attention.expiringCourses}
+              tone="warning"
+            />
+            <RiskRow
+              icon={<AlertCircleIcon />}
+              label="Overdue courses"
+              note="Past the completion date"
+              value={attention.overdueCourses}
+              tone="danger"
+            />
+            <RiskRow
+              icon={<FileIcon />}
+              label="Courses with no learners"
+              note="Published but not assigned"
+              value={attention.emptyCourses}
+              tone="neutral"
+            />
+          </ul>
+        </DashCard>
+
+        <DashCard
+          title="Learning hours"
+          description="Per learner, last 7 days"
+          contentClassName="flex flex-col gap-[var(--aras-space-md)]"
+        >
+          <p className="text-h2 tabular-nums text-fg">{formatHours(totalHours)}</p>
+          <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-pill">
+            {hours.map((h, i) => (
+              <span key={h.label} className={BG[HOUR_COLORS[i]!]} style={{ width: `${(h.hours / totalHours) * 100}%` }} />
+            ))}
+          </div>
+          <dl className="flex flex-col gap-[var(--aras-space-xs)]">
+            {hours.map((h, i) => (
               <div
-                key={k}
-                className="flex flex-col gap-[var(--aras-space-2xs)] rounded-control bg-surface-sunken p-[var(--aras-space-sm)]"
+                key={h.label}
+                className="flex items-center gap-[var(--aras-space-sm)] rounded-control border border-border px-[var(--aras-space-sm)] py-[var(--aras-space-xs)]"
               >
-                <dt className="text-caption text-fg-secondary">{k}</dt>
-                <dd className="text-h4 font-semibold tabular-nums text-fg">{num(v as number)}</dd>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-8 shrink-0 items-center justify-center rounded-control text-fg [&>svg]:size-4',
+                    TINT[(['blue', 'green', 'cyan'] as const)[i]!],
+                  )}
+                >
+                  {HOUR_ICONS[i]}
+                </span>
+                <dt className="flex flex-1 items-center gap-[var(--aras-space-xs)] text-small text-fg">{h.label}</dt>
+                <dd className="text-small font-semibold tabular-nums text-fg">{formatHours(h.hours)}</dd>
               </div>
             ))}
           </dl>
         </DashCard>
-        <DashCard title="Upcoming events" description="Next two weeks" className="lg:row-span-1">
-          <EventList events={EVENTS.slice(0, 3)} />
+      </div>
+
+      {/* Row 3: activity over time and trending courses */}
+      <div className="grid grid-cols-1 gap-[var(--aras-space-md)] xl:grid-cols-2">
+        <DashCard
+          title="Platform activity"
+          action={<PeriodSelect id="activity-period" value={activityPeriod} onChange={setActivityPeriod} />}
+        >
+          <LineChart
+            title={`Sign-ins and course completions per day, ${activityLabel}`}
+            labels={points.map((p) => short.format(p.date))}
+            longLabels={points.map((p) => long.format(p.date))}
+            series={[
+              { name: 'Sign-ins', color: 'chart-1', values: points.map((p) => p.logins) },
+              { name: 'Completions', color: 'chart-2', values: points.map((p) => p.completions) },
+            ]}
+          />
+        </DashCard>
+        <DashCard title="Trending courses" description="Most new enrolments, last 7 days">
+          <BarList
+            ordered
+            label="Courses with the most new enrolments"
+            items={trendingCourses('7').map((c, i) => ({ label: c.title, value: c.enrolments, color: TREND_COLORS[i] }))}
+            format={num}
+          />
         </DashCard>
       </div>
 
-      {/* Over time: everything in this section follows the period filter. */}
-      <section aria-labelledby="activity-heading" className="flex flex-col gap-[var(--aras-space-md)] pt-[var(--aras-space-sm)]">
-        <h2 id="activity-heading" className="text-h4 text-fg">
-          Activity
-        </h2>
-        <div className="flex flex-wrap items-end gap-[var(--aras-space-sm)]">
-          <div className="w-full sm:w-48">
-            <Select label="Period" value={period} onChange={(e) => setPeriod(e.target.value as Period)} options={PERIODS} />
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-[var(--aras-space-md)] lg:grid-cols-3">
-          <DashCard title="Sign-ins and completions" description={`Per day, ${periodLabel}`} className="lg:col-span-2">
-            <LineChart
-              title={`Sign-ins and course completions per day, ${periodLabel}`}
-              labels={points.map((p) => short.format(p.date))}
-              longLabels={points.map((p) => long.format(p.date))}
-              series={[
-                { name: 'Sign-ins', color: 'chart-1', values: points.map((p) => p.logins) },
-                { name: 'Completions', color: 'chart-2', values: points.map((p) => p.completions) },
-              ]}
-            />
-          </DashCard>
-          <DashCard title="Learning hours" description={`Per learner, ${periodLabel}`}>
-            <p className="mb-[var(--aras-space-md)] text-h2 font-semibold tabular-nums text-fg">{formatHours(totalHours)}</p>
-            <BarList
-              label="Learning hours by format"
-              items={hours.map((h) => ({ label: h.label, value: h.hours }))}
-              format={formatHours}
-            />
-          </DashCard>
-        </div>
-        <div className="grid grid-cols-1 gap-[var(--aras-space-md)] lg:grid-cols-2">
-          <DashCard title="Trending courses" description={`New enrolments, ${periodLabel}`}>
-            <BarList
-              ordered
-              label="Courses with the most new enrolments"
-              items={trendingCourses(period).map((c) => ({ label: c.title, value: c.enrolments }))}
-              format={num}
-            />
-          </DashCard>
-          <DashCard title="Top learners" description={`Most points, ${periodLabel}`}>
-            <ol className="flex flex-col divide-y divide-border">
-              {topLearners(period).map((l, i) => (
+      {/* Row 4: activity mix, events, gamification */}
+      <div className="grid grid-cols-1 gap-[var(--aras-space-md)] md:grid-cols-2 xl:grid-cols-3">
+        <DashCard title="Activity by type" description="Last 7 days">
+          <Donut
+            label="Learning activity by type"
+            showShare={false}
+            parts={[
+              { label: 'Sessions', value: distribution.sessions, color: 'chart-1' },
+              { label: 'SCORM modules', value: distribution.scorm, color: 'chart-2' },
+              { label: 'Assignments', value: distribution.assignments, color: 'chart-4' },
+            ]}
+          />
+        </DashCard>
+
+        <DashCard title="Upcoming events">
+          <EventList events={EVENTS} />
+        </DashCard>
+
+        <DashCard title="Gamification" contentClassName="flex flex-col gap-[var(--aras-space-md)]">
+          <dl className="grid grid-cols-2 gap-[var(--aras-space-xs)]">
+            <div className="flex flex-col gap-0.5 rounded-control bg-tint-green p-[var(--aras-space-sm)]">
+              <dt className="order-2 text-caption text-fg-secondary">Certificates</dt>
+              <dd className="order-1 flex items-center gap-[var(--aras-space-xs)] text-h4 tabular-nums text-fg">
+                <CheckCircleIcon aria-hidden="true" className="size-5 shrink-0 text-success-fg" />
+                {num(gamification.certificates)}
+              </dd>
+            </div>
+            <div className="flex flex-col gap-0.5 rounded-control bg-tint-blue p-[var(--aras-space-sm)]">
+              <dt className="order-2 text-caption text-fg-secondary">Badges</dt>
+              <dd className="order-1 flex items-center gap-[var(--aras-space-xs)] text-h4 tabular-nums text-fg">
+                <SparkleIcon aria-hidden="true" className="size-5 shrink-0 text-link" />
+                {num(gamification.badges)}
+              </dd>
+            </div>
+          </dl>
+          <div className="flex flex-col gap-[var(--aras-space-xs)]">
+            <SubHeading>Top learners</SubHeading>
+            <ol className="flex flex-col gap-[var(--aras-space-xs)]">
+              {topLearners('28').map((l, i) => (
                 <li
                   key={l.name}
-                  className="flex items-center gap-[var(--aras-space-sm)] py-[var(--aras-space-sm)] first:pt-0 last:pb-0"
+                  className="flex items-center gap-[var(--aras-space-sm)] rounded-control bg-surface-sunken px-[var(--aras-space-sm)] py-[var(--aras-space-xs)]"
                 >
-                  <span className="w-4 text-small font-semibold tabular-nums text-fg-secondary">{i + 1}</span>
+                  <span
+                    aria-hidden="true"
+                    className="flex size-6 shrink-0 items-center justify-center rounded-pill bg-primary text-caption text-on-primary"
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="sr-only">Rank {i + 1}: </span>
                   <span aria-hidden="true" className="flex">
                     <Avatar name={l.name} size="sm" />
                   </span>
@@ -268,15 +389,16 @@ export function AdminDashboardPage() {
                     <span className="truncate text-small font-medium text-fg">{l.name}</span>
                     <span className="text-caption text-fg-secondary">Level {l.level}</span>
                   </span>
-                  <span className="text-small font-semibold tabular-nums text-fg">
-                    {num(l.points)} <span className="font-normal text-fg-secondary">pts</span>
+                  <span className="flex flex-col items-end">
+                    <span className="text-body font-semibold tabular-nums text-warning-fg">{num(l.points)}</span>
+                    <span className="text-caption text-fg-secondary">points</span>
                   </span>
                 </li>
               ))}
             </ol>
-          </DashCard>
-        </div>
-      </section>
+          </div>
+        </DashCard>
+      </div>
     </>
   );
 }

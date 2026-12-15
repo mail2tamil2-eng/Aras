@@ -69,6 +69,15 @@
   /* Charts: series colours are validated for colour-blind separation. Never use status colours as series. */
   --color-chart-1: var(--aras-color-chart-series-1);
   --color-chart-2: var(--aras-color-chart-series-2);
+  --color-chart-3: var(--aras-color-chart-series-3);
+  --color-chart-4: var(--aras-color-chart-series-4);
+  --color-chart-neutral: var(--aras-color-chart-neutral);
+  --color-tint-blue: var(--aras-color-tint-blue);
+  --color-tint-green: var(--aras-color-tint-green);
+  --color-tint-cyan: var(--aras-color-tint-cyan);
+  --color-tint-violet: var(--aras-color-tint-violet);
+  --color-tint-amber: var(--aras-color-tint-amber);
+  --color-tint-red: var(--aras-color-tint-red);
   --color-chart-1-subtle: var(--aras-color-chart-series-1-subtle);
   --color-chart-track: var(--aras-color-chart-track);
   --color-chart-grid: var(--aras-color-chart-grid);

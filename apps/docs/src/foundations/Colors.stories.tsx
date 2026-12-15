@@ -37,6 +37,27 @@ const groups: { title: string; tokens: { name: string; use: string }[] }[] = [
       { name: 'color-status-info-fg', use: 'Info text and icons' },
     ],
   },
+  {
+    title: 'Charts',
+    tokens: [
+      { name: 'color-chart-series-1', use: 'Series 1 (blue)' },
+      { name: 'color-chart-series-2', use: 'Series 2 (green)' },
+      { name: 'color-chart-series-3', use: 'Series 3 (cyan)' },
+      { name: 'color-chart-series-4', use: 'Series 4 (orange)' },
+      { name: 'color-chart-neutral', use: 'Not started, Other, context' },
+    ],
+  },
+  {
+    title: 'Tints',
+    tokens: [
+      { name: 'color-tint-blue', use: 'Tile background' },
+      { name: 'color-tint-green', use: 'Tile background' },
+      { name: 'color-tint-cyan', use: 'Tile background' },
+      { name: 'color-tint-violet', use: 'Tile background' },
+      { name: 'color-tint-amber', use: 'Tile background' },
+      { name: 'color-tint-red', use: 'Tile background' },
+    ],
+  },
 ];
 
 function Palette() {

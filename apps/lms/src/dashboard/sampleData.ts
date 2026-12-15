@@ -73,6 +73,8 @@ export const ADMIN = {
     emptyCourses: 41,
   },
   gamification: { certificates: 56, badges: 1264 },
+  /** Learning activity by type, for the selected period (sample numbers from the Figma design). */
+  distribution: { sessions: 1248, scorm: 892, assignments: 634 },
 };
 
 export function topLearners(period: Period) {

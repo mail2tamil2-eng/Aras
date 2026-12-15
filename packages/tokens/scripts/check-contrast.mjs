@@ -53,6 +53,22 @@ const PAIRS = [
   // Chart marks are graphics: 3:1 against the card surface (WCAG 1.4.11).
   ['color.chart.series-1', 'color.bg.surface', UI],
   ['color.chart.series-2', 'color.bg.surface', UI],
+  ['color.chart.series-3', 'color.bg.surface', UI],
+  ['color.chart.series-4', 'color.bg.surface', UI],
+  ['color.chart.neutral', 'color.bg.surface', UI],
+  // Tile tints carry body and secondary text.
+  ['color.text.primary', 'color.tint.blue', TEXT],
+  ['color.text.secondary', 'color.tint.blue', TEXT],
+  ['color.text.primary', 'color.tint.green', TEXT],
+  ['color.text.secondary', 'color.tint.green', TEXT],
+  ['color.text.primary', 'color.tint.cyan', TEXT],
+  ['color.text.secondary', 'color.tint.cyan', TEXT],
+  ['color.text.primary', 'color.tint.violet', TEXT],
+  ['color.text.secondary', 'color.tint.violet', TEXT],
+  ['color.text.primary', 'color.tint.amber', TEXT],
+  ['color.text.secondary', 'color.tint.amber', TEXT],
+  ['color.text.primary', 'color.tint.red', TEXT],
+  ['color.text.secondary', 'color.tint.red', TEXT],
 ];
 
 function flatten(node, path = [], out = {}) {

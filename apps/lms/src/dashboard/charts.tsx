@@ -6,10 +6,29 @@ import { cn } from '@tamilarasan/aras-ui';
  * Colours come from the `chart-*` tokens only. Series colours carry identity; text stays in text colours.
  */
 
-type SeriesColor = 'chart-1' | 'chart-2';
-const STROKE: Record<SeriesColor, string> = { 'chart-1': 'stroke-chart-1', 'chart-2': 'stroke-chart-2' };
-const FILL: Record<SeriesColor, string> = { 'chart-1': 'fill-chart-1', 'chart-2': 'fill-chart-2' };
-const BG: Record<SeriesColor, string> = { 'chart-1': 'bg-chart-1', 'chart-2': 'bg-chart-2' };
+export type SeriesColor = 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-neutral';
+// Full class names so Tailwind can find them.
+const STROKE: Record<SeriesColor, string> = {
+  'chart-1': 'stroke-chart-1',
+  'chart-2': 'stroke-chart-2',
+  'chart-3': 'stroke-chart-3',
+  'chart-4': 'stroke-chart-4',
+  'chart-neutral': 'stroke-chart-neutral',
+};
+const FILL: Record<SeriesColor, string> = {
+  'chart-1': 'fill-chart-1',
+  'chart-2': 'fill-chart-2',
+  'chart-3': 'fill-chart-3',
+  'chart-4': 'fill-chart-4',
+  'chart-neutral': 'fill-chart-neutral',
+};
+export const BG: Record<SeriesColor, string> = {
+  'chart-1': 'bg-chart-1',
+  'chart-2': 'bg-chart-2',
+  'chart-3': 'bg-chart-3',
+  'chart-4': 'bg-chart-4',
+  'chart-neutral': 'bg-chart-neutral',
+};
 
 function useWidth<T extends HTMLElement>() {
   const ref = React.useRef<T>(null);
@@ -279,7 +298,7 @@ export function BarList({
   ordered = false,
   label,
 }: {
-  items: { label: React.ReactNode; value: number; key?: string }[];
+  items: { label: React.ReactNode; value: number; key?: string; color?: SeriesColor }[];
   format?: (v: number) => string;
   ordered?: boolean;
   label: string;
@@ -301,7 +320,10 @@ export function BarList({
             aria-hidden="true"
             className={cn('h-2 rounded-pill bg-chart-track', ordered && 'ml-[calc(1rem+var(--aras-space-xs))]')}
           >
-            <div className="h-full rounded-pill bg-chart-1" style={{ width: `${Math.max((it.value / max) * 100, 2)}%` }} />
+            <div
+              className={cn('h-full rounded-pill', BG[it.color ?? 'chart-1'])}
+              style={{ width: `${Math.max((it.value / max) * 100, 2)}%` }}
+            />
           </div>
         </li>
       ))}
@@ -353,5 +375,141 @@ export function SegmentedBar({
         ))}
       </dl>
     </div>
+  );
+}
+
+/** Swatch that matches a series in a legend. */
+export function Swatch({ color }: { color: SeriesColor }) {
+  return <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-pill', BG[color])} />;
+}
+
+export interface Part {
+  label: string;
+  value: number;
+  color: SeriesColor;
+}
+
+/**
+ * Donut for part-to-whole with up to four parts. The ring is decoration: the legend below it lists
+ * every part with its value and share, so nothing is read from colour alone.
+ */
+export function Donut({
+  label,
+  parts,
+  total,
+  centerLabel = 'Total',
+  showShare = true,
+}: {
+  label: string;
+  parts: Part[];
+  total?: number;
+  centerLabel?: string;
+  showShare?: boolean;
+}) {
+  const sum = parts.reduce((a, p) => a + p.value, 0) || 1;
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  const gap = parts.length > 1 ? 1.5 : 0;
+  let offset = 0;
+  return (
+    <div className="flex flex-col gap-[var(--aras-space-lg)]">
+      <div className="relative mx-auto size-40">
+        <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full -rotate-90">
+          <circle cx="50" cy="50" r={r} fill="none" strokeWidth="14" className="stroke-chart-track" />
+          {parts.map((p) => {
+            const len = (p.value / sum) * c;
+            const el = (
+              <circle
+                key={p.label}
+                cx="50"
+                cy="50"
+                r={r}
+                fill="none"
+                strokeWidth="14"
+                strokeDasharray={`${Math.max(len - gap, 0)} ${c}`}
+                strokeDashoffset={-offset}
+                className={STROKE[p.color]}
+              />
+            );
+            offset += len;
+            return el;
+          })}
+        </svg>
+        {total !== undefined && (
+          <div aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-h3 tabular-nums text-fg">{total.toLocaleString('en-GB')}</span>
+            <span className="text-caption text-fg-secondary">{centerLabel}</span>
+          </div>
+        )}
+      </div>
+      <dl aria-label={label} className="flex flex-col gap-[var(--aras-space-sm)]">
+        {parts.map((p) => (
+          <div key={p.label} className="flex items-center gap-[var(--aras-space-sm)] text-small">
+            <Swatch color={p.color} />
+            <dt className="flex-1 text-fg">{p.label}</dt>
+            <dd className="font-semibold tabular-nums text-fg">{p.value.toLocaleString('en-GB')}</dd>
+            {showShare && (
+              <dd className="w-10 text-right tabular-nums text-fg-secondary">{Math.round((p.value / sum) * 100)}%</dd>
+            )}
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+/** Vertical bars for a few categories. Each bar has its value on top, so the axis is only a guide. */
+export function ColumnChart({ label, items, height = 220 }: { label: string; items: Part[]; height?: number }) {
+  const max = Math.max(...items.map((i) => i.value), 1);
+  const raw = max / 4;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((v) => v >= raw)!;
+  const top = Math.ceil(max / step) * step;
+  const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).reverse();
+  return (
+    <figure className="flex flex-col gap-[var(--aras-space-xs)]">
+      <div className="flex gap-[var(--aras-space-xs)]" style={{ height }} aria-hidden="true">
+        <div className="flex flex-col justify-between pb-8 text-caption tabular-nums text-fg-secondary">
+          {ticks.map((t) => (
+            <span key={t} className="-translate-y-1/2 leading-none first:translate-y-0 last:translate-y-0">
+              {t}
+            </span>
+          ))}
+        </div>
+        <div className="relative flex flex-1 flex-col">
+          <div className="absolute inset-x-0 top-0 bottom-8 flex flex-col justify-between">
+            {ticks.map((t) => (
+              <span key={t} className="h-px bg-chart-grid" />
+            ))}
+          </div>
+          <div className="relative flex flex-1 items-end justify-around gap-[var(--aras-space-sm)]">
+            {items.map((it) => (
+              <div key={it.label} className="relative h-full w-full max-w-12">
+                <span
+                  className={cn('absolute inset-x-0 bottom-0 rounded-t-control', BG[it.color])}
+                  style={{ height: `${(it.value / top) * 100}%` }}
+                />
+                <span
+                  className="absolute inset-x-0 mb-1 text-center text-caption font-semibold tabular-nums text-fg"
+                  style={{ bottom: `${(it.value / top) * 100}%` }}
+                >
+                  {it.value.toLocaleString('en-GB')}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="flex h-8 items-start justify-around gap-[var(--aras-space-sm)] pt-1">
+            {items.map((it) => (
+              <span key={it.label} className="w-full text-center text-caption leading-tight text-fg-secondary">
+                {it.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+      <figcaption className="sr-only">
+        {label}: {items.map((i) => `${i.label} ${i.value}`).join(', ')}
+      </figcaption>
+    </figure>
   );
 }

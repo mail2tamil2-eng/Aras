@@ -49,7 +49,7 @@ const TINTS = [
   'bg-success-bg text-success-fg',
   'bg-warning-bg text-warning-fg',
   'bg-info-bg text-info-fg',
-  'bg-surface-sunken text-fg',
+  'bg-tint-violet text-fg',
 ];
 function tintFor(name: string) {
   let h = 0;

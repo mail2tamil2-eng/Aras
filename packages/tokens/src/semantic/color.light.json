@@ -75,11 +75,22 @@
       "focus": { "$value": "{palette.blue.600}", "$description": "Focus ring on the shell" }
     },
     "chart": {
-      "series-1": { "$value": "{palette.blue.600}", "$description": "First data series (validated with series-2 for colour-blind separation)" },
-      "series-2": { "$value": "{palette.orange.600}", "$description": "Second data series" },
-      "series-1-subtle": { "$value": "{palette.blue.300}", "$description": "Lighter step of series-1 for an ordered second state, e.g. In progress" },
+      "series-1": { "$value": "{palette.cobalt.500}", "$description": "Series 1 (blue). Series 1 to 4 pass the colour-blind validator as a set" },
+      "series-2": { "$value": "{palette.green.600}", "$description": "Series 2 (green)" },
+      "series-3": { "$value": "{palette.cyan.600}", "$description": "Series 3 (cyan)" },
+      "series-4": { "$value": "{palette.orange.600}", "$description": "Series 4 (orange)" },
+      "neutral": { "$value": "{palette.gray.450}", "$description": "Context, Other, or Not started. Not a series colour" },
+      "series-1-subtle": { "$value": "{palette.cobalt.300}", "$description": "Lighter step of series 1 for an ordered second state" },
       "track": { "$value": "{palette.gray.200}", "$description": "Empty part of a bar or meter" },
       "grid": { "$value": "{palette.gray.200}", "$description": "Gridlines. Keep them quiet" }
+    },
+    "tint": {
+      "blue": { "$value": "{palette.blue.50}", "$description": "Soft tile backgrounds. Text on tints stays in text colours" },
+      "green": { "$value": "{palette.green.50}" },
+      "cyan": { "$value": "{palette.cyan.50}" },
+      "violet": { "$value": "{palette.violet.50}" },
+      "amber": { "$value": "{palette.amber.50}" },
+      "red": { "$value": "{palette.red.50}" }
     }
   }
 }
