@@ -513,3 +513,31 @@ export function ColumnChart({ label, items, height = 220 }: { label: string; ite
     </figure>
   );
 }
+
+/** A single progress ring with the percentage in the middle. Decoration plus visible text. */
+export function ProgressRing({ percent, caption, color = 'chart-2' }: { percent: number; caption: string; color?: SeriesColor }) {
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  const p = Math.min(100, Math.max(0, percent));
+  return (
+    <div className="relative size-28 shrink-0">
+      <svg viewBox="0 0 100 100" aria-hidden="true" className="size-full -rotate-90">
+        <circle cx="50" cy="50" r={r} fill="none" strokeWidth="10" className="stroke-chart-track" />
+        <circle
+          cx="50"
+          cy="50"
+          r={r}
+          fill="none"
+          strokeWidth="10"
+          strokeLinecap="round"
+          strokeDasharray={`${(p / 100) * c} ${c}`}
+          className={STROKE[color]}
+        />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="text-h4 tabular-nums text-fg">{Math.round(p)}%</span>
+        <span className="text-caption text-fg-secondary">{caption}</span>
+      </div>
+    </div>
+  );
+}

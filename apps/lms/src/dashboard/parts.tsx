@@ -1,5 +1,19 @@
 import * as React from 'react';
-import { ArrowRightIcon, Card, CardContent, CardDescription, CardHeader, CardTitle, Skeleton, cn } from '@tamilarasan/aras-ui';
+import {
+  ArrowRightIcon,
+  CalendarIcon,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  PlayIcon,
+  Skeleton,
+  UserIcon,
+  cn,
+} from '@tamilarasan/aras-ui';
+import { BG, type SeriesColor } from './charts';
+import { formatHours, num } from './store';
 import type { EventType, LearningEvent } from './sampleData';
 
 /** Soft tint per event type, so the list is easy to scan. Text stays in text colours. */
@@ -101,5 +115,65 @@ export function EventList({ events }: { events: LearningEvent[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+export type Tint = 'blue' | 'green' | 'cyan' | 'violet' | 'amber' | 'red';
+// Full class names so Tailwind can find them.
+export const TINT: Record<Tint, string> = {
+  blue: 'bg-tint-blue',
+  green: 'bg-tint-green',
+  cyan: 'bg-tint-cyan',
+  violet: 'bg-tint-violet',
+  amber: 'bg-tint-amber',
+  red: 'bg-tint-red',
+};
+
+/** A number on a soft tinted tile. The tint groups tiles; the label says what the number is. */
+export function Tile({ value, label, tint }: { value: number | string; label: string; tint: Tint }) {
+  return (
+    <div className={cn('flex flex-col gap-0.5 rounded-control px-[var(--aras-space-sm)] py-[var(--aras-space-sm)]', TINT[tint])}>
+      <dt className="order-2 text-small text-fg-secondary">{label}</dt>
+      <dd className="order-1 text-h4 tabular-nums text-fg">{typeof value === 'number' ? num(value) : value}</dd>
+    </div>
+  );
+}
+
+const HOUR_COLORS: SeriesColor[] = ['chart-1', 'chart-2', 'chart-3'];
+const HOUR_TINTS: Tint[] = ['blue', 'green', 'cyan'];
+const HOUR_ICONS = [<PlayIcon key="e" />, <UserIcon key="c" />, <CalendarIcon key="v" />];
+
+/** Total learning time, a stacked bar by format, and one row per format. */
+export function HoursBreakdown({ hours }: { hours: { label: string; hours: number }[] }) {
+  const total = hours.reduce((a, h) => a + h.hours, 0) || 1;
+  return (
+    <div className="flex flex-col gap-[var(--aras-space-md)]">
+      <p className="text-h2 tabular-nums text-fg">{formatHours(total)}</p>
+      <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-pill">
+        {hours.map((h, i) => (
+          <span key={h.label} className={BG[HOUR_COLORS[i % 3]!]} style={{ width: `${(h.hours / total) * 100}%` }} />
+        ))}
+      </div>
+      <dl className="flex flex-col gap-[var(--aras-space-xs)]">
+        {hours.map((h, i) => (
+          <div
+            key={h.label}
+            className="flex items-center gap-[var(--aras-space-sm)] rounded-control border border-border px-[var(--aras-space-sm)] py-[var(--aras-space-xs)]"
+          >
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex size-8 shrink-0 items-center justify-center rounded-control text-fg [&>svg]:size-4',
+                TINT[HOUR_TINTS[i % 3]!],
+              )}
+            >
+              {HOUR_ICONS[i % 3]}
+            </span>
+            <dt className="flex-1 text-small text-fg">{h.label}</dt>
+            <dd className="text-small font-semibold tabular-nums text-fg">{formatHours(h.hours)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

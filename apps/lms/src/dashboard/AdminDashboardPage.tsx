@@ -2,11 +2,9 @@ import * as React from 'react';
 import {
   AlertCircleIcon,
   Avatar,
-  CalendarIcon,
   CheckCircleIcon,
   ClockIcon,
   FileIcon,
-  PlayIcon,
   Select,
   SparkleIcon,
   UserIcon,
@@ -14,34 +12,13 @@ import {
   cn,
 } from '@tamilarasan/aras-ui';
 import { EmptyState, PageHeader } from '@tamilarasan/aras-patterns';
-import { BG, BarList, ColumnChart, Donut, LineChart, type SeriesColor } from './charts';
-import { CardSkeletons, DashCard, EventList } from './parts';
+import { BarList, ColumnChart, Donut, LineChart, type SeriesColor } from './charts';
+import { CardSkeletons, DashCard, EventList, HoursBreakdown, Tile } from './parts';
 import { ADMIN, EVENTS, PERIODS, activity, learningHours, topLearners, trendingCourses, type Period } from './sampleData';
-import { formatHours, num, useDashboardLoad } from './store';
+import { num, useDashboardLoad } from './store';
 
 const short = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 const long = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-
-type Tint = 'blue' | 'green' | 'cyan' | 'violet' | 'amber' | 'red';
-// Full class names so Tailwind can find them.
-const TINT: Record<Tint, string> = {
-  blue: 'bg-tint-blue',
-  green: 'bg-tint-green',
-  cyan: 'bg-tint-cyan',
-  violet: 'bg-tint-violet',
-  amber: 'bg-tint-amber',
-  red: 'bg-tint-red',
-};
-
-/** A number on a soft tinted tile. The tint groups tiles; the label says what the number is. */
-function Tile({ value, label, tint }: { value: number | string; label: string; tint: Tint }) {
-  return (
-    <div className={cn('flex flex-col gap-0.5 rounded-control px-[var(--aras-space-sm)] py-[var(--aras-space-sm)]', TINT[tint])}>
-      <dt className="order-2 text-small text-fg-secondary">{label}</dt>
-      <dd className="order-1 text-h4 tabular-nums text-fg">{typeof value === 'number' ? num(value) : value}</dd>
-    </div>
-  );
-}
 
 function SubHeading({ children }: { children: React.ReactNode }) {
   return <h3 className="text-body font-semibold text-fg">{children}</h3>;
@@ -104,8 +81,6 @@ function PeriodSelect({ id, value, onChange }: { id: string; value: Period; onCh
   );
 }
 
-const HOUR_COLORS: SeriesColor[] = ['chart-1', 'chart-2', 'chart-3'];
-const HOUR_ICONS = [<PlayIcon key="e" />, <UserIcon key="c" />, <CalendarIcon key="v" />];
 const TREND_COLORS: SeriesColor[] = ['chart-2', 'chart-1', 'chart-3', 'chart-4', 'chart-neutral'];
 
 export function AdminDashboardPage() {
@@ -116,7 +91,6 @@ export function AdminDashboardPage() {
 
   const points = React.useMemo(() => activity(activityPeriod), [activityPeriod]);
   const hours = learningHours('7');
-  const totalHours = hours.reduce((a, h) => a + h.hours, 0);
   const { users, enrolments, catalogue, ilt, attention, gamification, distribution } = ADMIN;
   const enrolled = enrolments.completed + enrolments.inProgress + enrolments.notStarted;
   const riskScale = { '7': 1, '14': 1.6, '28': 2.4 }[riskPeriod];
@@ -272,37 +246,8 @@ export function AdminDashboardPage() {
           </ul>
         </DashCard>
 
-        <DashCard
-          title="Learning hours"
-          description="Per learner, last 7 days"
-          contentClassName="flex flex-col gap-[var(--aras-space-md)]"
-        >
-          <p className="text-h2 tabular-nums text-fg">{formatHours(totalHours)}</p>
-          <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-pill">
-            {hours.map((h, i) => (
-              <span key={h.label} className={BG[HOUR_COLORS[i]!]} style={{ width: `${(h.hours / totalHours) * 100}%` }} />
-            ))}
-          </div>
-          <dl className="flex flex-col gap-[var(--aras-space-xs)]">
-            {hours.map((h, i) => (
-              <div
-                key={h.label}
-                className="flex items-center gap-[var(--aras-space-sm)] rounded-control border border-border px-[var(--aras-space-sm)] py-[var(--aras-space-xs)]"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'flex size-8 shrink-0 items-center justify-center rounded-control text-fg [&>svg]:size-4',
-                    TINT[(['blue', 'green', 'cyan'] as const)[i]!],
-                  )}
-                >
-                  {HOUR_ICONS[i]}
-                </span>
-                <dt className="flex flex-1 items-center gap-[var(--aras-space-xs)] text-small text-fg">{h.label}</dt>
-                <dd className="text-small font-semibold tabular-nums text-fg">{formatHours(h.hours)}</dd>
-              </div>
-            ))}
-          </dl>
+        <DashCard title="Learning hours" description="Per learner, last 7 days">
+          <HoursBreakdown hours={hours} />
         </DashCard>
       </div>
 
