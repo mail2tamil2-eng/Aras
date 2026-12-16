@@ -2,9 +2,10 @@ import { ArrowRightIcon, Avatar, FileIcon, cn } from '@tamilarasan/aras-ui';
 import { EmptyState, PageHeader } from '@tamilarasan/aras-patterns';
 import { CURRENT_USER, useTrainingStore } from '../training/store';
 import { Donut } from './charts';
-import { Bar, CertificatesCard, DueSoonCard, LeaderboardCard, ProgressTiles, ResumeCard } from './learnerWidgets';
-import { CardSkeletons, DashCard, EventList, HoursBreakdown } from './parts';
-import { EVENTS, LEARNER, TEAM } from './sampleData';
+import { Bar, ProgressTiles } from './learnerWidgets';
+import { MyLearningGrid } from './MyLearningGrid';
+import { CardSkeletons, DashCard, SectionHeading } from './parts';
+import { TEAM } from './sampleData';
 import { pct, useDashboardLoad } from './store';
 
 /** Reporting-manager view: the team first, then the manager's own learning. Follows the Figma Rep. Manager frame. */
@@ -22,7 +23,7 @@ export function ManagerDashboardPage() {
   const header = (
     <PageHeader
       title={`Welcome back, ${firstName}`}
-      description="How your team is doing, and your own learning."
+      description="Your own learning, then how your team is doing."
       breadcrumbs={[{ label: 'My team' }, { label: 'Manager dashboard' }]}
       actions={state === 'ready' ? <ProgressTiles /> : undefined}
     />
@@ -59,9 +60,11 @@ export function ManagerDashboardPage() {
   return (
     <>
       {header}
+      <SectionHeading title="My learning" />
+      <MyLearningGrid />
 
+      <SectionHeading title="My team" description={`${TEAM.length} people report to you`} />
       <div className="grid grid-cols-1 gap-[var(--aras-space-md)] md:grid-cols-2 xl:grid-cols-3">
-        {/* Row 1: the team */}
         <DashCard title="Team progress" description={`${TEAM.length} people · ${assigned} assigned courses`}>
           <Donut
             label="Team courses by status"
@@ -130,27 +133,6 @@ export function ManagerDashboardPage() {
               );
             })}
           </ul>
-        </DashCard>
-
-        {/* Row 2: the manager's own learning */}
-        <LeaderboardCard />
-
-        <DashCard title="Learning hours" description="Your own learning, last 7 days">
-          <HoursBreakdown hours={LEARNER.hours} />
-        </DashCard>
-
-        <div className="flex flex-col gap-[var(--aras-space-md)] md:col-span-2 xl:col-span-1">
-          <ResumeCard />
-          <CertificatesCard />
-        </div>
-
-        {/* Row 3 */}
-        <div className="md:col-span-1 xl:col-span-2">
-          <DueSoonCard />
-        </div>
-
-        <DashCard title="Upcoming events" description="Sessions you are registered for">
-          <EventList events={EVENTS} />
         </DashCard>
       </div>
     </>

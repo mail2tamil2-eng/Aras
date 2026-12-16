@@ -219,3 +219,13 @@ function DailyHours({ hours }: { hours: { label: string; hours: number }[] }) {
     </figure>
   );
 }
+
+/** Heading above a group of cards, e.g. "My learning" or "My team". Same place and style on every role dashboard. */
+export function SectionHeading({ title, description }: { title: string; description?: string }) {
+  return (
+    <div className="flex flex-col gap-[var(--aras-space-2xs)] pt-[var(--aras-space-xs)]">
+      <h2 className="text-h3 text-fg">{title}</h2>
+      {description && <p className="text-small text-fg-secondary">{description}</p>}
+    </div>
+  );
+}

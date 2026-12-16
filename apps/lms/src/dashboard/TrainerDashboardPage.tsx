@@ -1,9 +1,10 @@
 import { EmptyState, PageHeader } from '@tamilarasan/aras-patterns';
 import { CURRENT_USER } from '../training/store';
 import { ProgressRing } from './charts';
-import { CertificatesCard, DueSoonCard, LeaderboardCard, ProgressTiles, ResumeCard } from './learnerWidgets';
-import { CardSkeletons, DashCard, EventList, HoursBreakdown, Tile } from './parts';
-import { EVENTS, LEARNER, TRAINER } from './sampleData';
+import { ProgressTiles } from './learnerWidgets';
+import { MyLearningGrid } from './MyLearningGrid';
+import { CardSkeletons, DashCard, EventList, SectionHeading, Tile } from './parts';
+import { EVENTS, TRAINER } from './sampleData';
 import { num, pct, useDashboardLoad } from './store';
 
 /** Trainer view: the classes they teach, plus their own learning. Follows the Figma trainer frame. */
@@ -15,7 +16,7 @@ export function TrainerDashboardPage() {
   const header = (
     <PageHeader
       title={`Welcome back, ${firstName}`}
-      description="Your classes and your own learning, in one place."
+      description="Your own learning, then the classes you teach."
       breadcrumbs={[{ label: 'Teaching' }, { label: 'Trainer dashboard' }]}
       actions={state === 'ready' ? <ProgressTiles /> : undefined}
     />
@@ -52,15 +53,17 @@ export function TrainerDashboardPage() {
   return (
     <>
       {header}
+      <SectionHeading title="My learning" />
+      <MyLearningGrid />
 
+      <SectionHeading title="My classes" description="The classroom and virtual sessions you teach" />
       <div className="grid grid-cols-1 gap-[var(--aras-space-md)] md:grid-cols-2 xl:grid-cols-3">
-        {/* Row 1: the classes this trainer runs */}
         <DashCard
           title="Classroom teaching hours"
           description="Delivered this year, against plan"
-          contentClassName="justify-between gap-[var(--aras-space-md)]"
+          contentClassName="gap-[var(--aras-space-md)]"
         >
-          <div className="flex items-center gap-[var(--aras-space-lg)] rounded-control bg-surface-sunken p-[var(--aras-space-md)]">
+          <div className="flex flex-1 items-center justify-center gap-[var(--aras-space-lg)] rounded-control bg-surface-sunken p-[var(--aras-space-md)]">
             <ProgressRing percent={pct(teachingHours.delivered, teachingHours.planned)} caption="of plan" />
             <dl className="flex flex-col gap-[var(--aras-space-sm)]">
               <div className="flex flex-col">
@@ -76,32 +79,23 @@ export function TrainerDashboardPage() {
           <p className="text-small text-fg-secondary">
             {num(teachingHours.planned - teachingHours.delivered)} hours left to reach this year’s plan.
           </p>
-          <div className="flex flex-col gap-[var(--aras-space-xs)] border-t border-border pt-[var(--aras-space-md)]">
-            <h3 className="text-body font-semibold text-fg">Classroom sessions</h3>
-            <dl className="grid grid-cols-2 gap-[var(--aras-space-xs)]">
-              <Tile value={sessions.completed} label="Completed" tint="green" />
-              <Tile value={sessions.upcoming} label="Upcoming" tint="blue" />
-            </dl>
+        </DashCard>
+
+        <DashCard
+          title="Classroom sessions"
+          description="This year"
+          className="xl:col-span-2"
+          contentClassName="gap-[var(--aras-space-md)]"
+        >
+          <dl className="grid grid-cols-2 gap-[var(--aras-space-xs)]">
+            <Tile value={sessions.completed} label="Completed" tint="green" />
+            <Tile value={sessions.upcoming} label="Upcoming" tint="blue" />
+          </dl>
+          <div className="flex flex-1 flex-col gap-[var(--aras-space-xs)] border-t border-border pt-[var(--aras-space-md)]">
+            <h3 className="text-body font-semibold text-fg">Next sessions you teach</h3>
+            <EventList events={EVENTS.filter((e) => e.type === 'Classroom' || e.type === 'Virtual')} />
           </div>
         </DashCard>
-
-        <DashCard title="Upcoming events" description="Sessions you run or attend">
-          <EventList events={EVENTS} />
-        </DashCard>
-
-        <DueSoonCard />
-
-        {/* Row 2: the trainer's own learning */}
-        <LeaderboardCard />
-
-        <DashCard title="Learning hours" description="Your own learning, last 7 days">
-          <HoursBreakdown hours={LEARNER.hours} />
-        </DashCard>
-
-        <div className="flex flex-col gap-[var(--aras-space-md)] md:col-span-2 xl:col-span-1">
-          <ResumeCard />
-          <CertificatesCard />
-        </div>
       </div>
     </>
   );

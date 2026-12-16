@@ -155,12 +155,6 @@ export const LEARNER = {
     { name: 'Karthik Ravi', points: 910 },
   ],
   certificates: 7,
-  /** Days ago each certificate was earned. */
-  recentCertificates: [
-    { title: 'Facilitation skills', category: 'Training delivery', earned: -12 },
-    { title: 'Workplace safety basics', category: 'Compliance', earned: -27 },
-    { title: 'Coaching conversations', category: 'Leadership', earned: -43 },
-  ],
 };
 
 // ---- Trainer -----------------------------------------------------------------
