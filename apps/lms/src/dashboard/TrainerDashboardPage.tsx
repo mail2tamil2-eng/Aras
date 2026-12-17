@@ -1,9 +1,9 @@
 import { EmptyState, PageHeader } from '@tamilarasan/aras-patterns';
+import { UserIcon } from '@tamilarasan/aras-ui';
 import { CURRENT_USER } from '../training/store';
 import { ProgressRing } from './charts';
-import { ProgressTiles } from './learnerWidgets';
-import { MyLearningGrid } from './MyLearningGrid';
-import { CardSkeletons, DashCard, EventList, SectionHeading, Tile } from './parts';
+import { EventsCard, MyLearningGrid, ProgressTiles, RoleStrip, learningSummary } from './myLearning';
+import { CardSkeletons, DashCard, SectionHeading, Tile } from './parts';
 import { EVENTS, TRAINER } from './sampleData';
 import { num, pct, useDashboardLoad } from './store';
 
@@ -16,7 +16,7 @@ export function TrainerDashboardPage() {
   const header = (
     <PageHeader
       title={`Welcome back, ${firstName}`}
-      description="Your own learning, then the classes you teach."
+      description={learningSummary()}
       breadcrumbs={[{ label: 'Teaching' }, { label: 'Trainer dashboard' }]}
       actions={state === 'ready' ? <ProgressTiles /> : undefined}
     />
@@ -53,16 +53,24 @@ export function TrainerDashboardPage() {
   return (
     <>
       {header}
+      <RoleStrip
+        icon={<UserIcon />}
+        label="Your teaching"
+        items={[
+          { value: `${pct(teachingHours.delivered, teachingHours.planned)}%`, label: 'of planned hours delivered' },
+          { value: sessions.upcoming, label: 'sessions coming up' },
+          { value: sessions.completed, label: 'sessions taught this year' },
+        ]}
+        href="#my-classes"
+        linkLabel="See my classes"
+      />
       <SectionHeading title="My learning" />
       <MyLearningGrid />
 
-      <SectionHeading title="My classes" description="The classroom and virtual sessions you teach" />
+      <span id="my-classes" className="block scroll-mt-20" />
+      <SectionHeading title="My classes" />
       <div className="grid grid-cols-1 gap-[var(--aras-space-md)] md:grid-cols-2 xl:grid-cols-3">
-        <DashCard
-          title="Classroom teaching hours"
-          description="Delivered this year, against plan"
-          contentClassName="gap-[var(--aras-space-md)]"
-        >
+        <DashCard title="Classroom teaching hours" description="This year" contentClassName="gap-[var(--aras-space-md)]">
           <div className="flex flex-1 items-center justify-center gap-[var(--aras-space-lg)] rounded-control bg-surface-sunken p-[var(--aras-space-md)]">
             <ProgressRing percent={pct(teachingHours.delivered, teachingHours.planned)} caption="of plan" />
             <dl className="flex flex-col gap-[var(--aras-space-sm)]">
@@ -81,21 +89,16 @@ export function TrainerDashboardPage() {
           </p>
         </DashCard>
 
-        <DashCard
-          title="Classroom sessions"
-          description="This year"
-          className="xl:col-span-2"
-          contentClassName="gap-[var(--aras-space-md)]"
-        >
+        <DashCard title="Classroom sessions" description="This year" contentClassName="justify-center">
           <dl className="grid grid-cols-2 gap-[var(--aras-space-xs)]">
             <Tile value={sessions.completed} label="Completed" tint="green" />
             <Tile value={sessions.upcoming} label="Upcoming" tint="blue" />
           </dl>
-          <div className="flex flex-1 flex-col gap-[var(--aras-space-xs)] border-t border-border pt-[var(--aras-space-md)]">
-            <h3 className="text-body font-semibold text-fg">Next sessions you teach</h3>
-            <EventList events={EVENTS.filter((e) => e.type === 'Classroom' || e.type === 'Virtual')} />
-          </div>
         </DashCard>
+        <EventsCard
+          title="Next sessions you teach"
+          events={EVENTS.filter((e) => e.type === 'Classroom' || e.type === 'Virtual')}
+        />
       </div>
     </>
   );

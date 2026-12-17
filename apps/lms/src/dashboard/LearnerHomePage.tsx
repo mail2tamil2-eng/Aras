@@ -1,7 +1,6 @@
 import { EmptyState, PageHeader } from '@tamilarasan/aras-patterns';
 import { CURRENT_USER } from '../training/store';
-import { MyLearningGrid } from './MyLearningGrid';
-import { ProgressTiles } from './learnerWidgets';
+import { MyLearningGrid, ProgressTiles, learningSummary } from './myLearning';
 import { CardSkeletons, SectionHeading } from './parts';
 import { useDashboardLoad } from './store';
 
@@ -12,7 +11,7 @@ export function LearnerHomePage() {
   const header = (
     <PageHeader
       title={`Welcome back, ${firstName}`}
-      description="Pick up where you left off, and see what is due soon."
+      description={learningSummary()}
       breadcrumbs={[{ label: 'Learning' }, { label: 'Home' }]}
       actions={state === 'ready' ? <ProgressTiles /> : undefined}
     />

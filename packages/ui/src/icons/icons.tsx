@@ -192,6 +192,25 @@ export const QuoteIcon = createIcon(
   <path d="M7 7H4v6h3l-2 4M17 7h-3v6h3l-2 4" />,
 );
 
+export const AwardIcon = createIcon(
+  'Award',
+  <>
+    <circle cx="12" cy="9" r="6" />
+    <path d="M8.5 13.9 7 21l5-3 5 3-1.5-7.1" />
+  </>,
+);
+export const BookIcon = createIcon(
+  'Book',
+  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />,
+);
+export const UsersIcon = createIcon(
+  'Users',
+  <>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6" />
+  </>,
+);
+
 /** Every ARAS icon, for docs and pickers. */
 export const icons = {
   ChevronDownIcon,
@@ -229,4 +248,7 @@ export const icons = {
   PlayIcon,
   SparkleIcon,
   QuoteIcon,
+  AwardIcon,
+  BookIcon,
+  UsersIcon,
 } as const;

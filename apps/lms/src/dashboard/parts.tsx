@@ -85,36 +85,53 @@ const month = new Intl.DateTimeFormat('en-GB', { month: 'short' });
 const dateLong = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' });
 
-export function EventList({ events }: { events: LearningEvent[] }) {
+export function EventList({ events, onSelect }: { events: LearningEvent[]; onSelect?: (e: LearningEvent) => void }) {
   return (
     <ul className="flex flex-1 flex-col justify-between divide-y divide-border">
-      {events.map((e) => (
-        <li key={e.title} className="flex gap-[var(--aras-space-md)] py-[var(--aras-space-sm)] first:pt-0 last:pb-0">
-          <span
-            aria-hidden="true"
-            className={cn(
-              'flex w-12 shrink-0 flex-col items-center justify-center rounded-control py-[var(--aras-space-2xs)] text-fg',
-              EVENT_TINT[e.type],
-            )}
-          >
-            <span className="text-h4 font-semibold leading-none tabular-nums">{day.format(e.start)}</span>
-            <span className="text-caption">{month.format(e.start)}</span>
-          </span>
-          <div className="flex min-w-0 flex-1 flex-col gap-[var(--aras-space-2xs)]">
-            <div className="flex flex-wrap items-center justify-between gap-[var(--aras-space-xs)]">
-              <p className="text-small font-semibold text-fg">{e.title}</p>
-              <span className={cn('rounded-pill px-[var(--aras-space-xs)] text-caption text-fg', EVENT_TINT[e.type])}>
-                {e.type}
+      {events.map((e) => {
+        const body = (
+          <>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex w-12 shrink-0 flex-col items-center justify-center rounded-control py-[var(--aras-space-2xs)] text-fg',
+                EVENT_TINT[e.type],
+              )}
+            >
+              <span className="text-h4 font-semibold leading-none tabular-nums">{day.format(e.start)}</span>
+              <span className="text-caption">{month.format(e.start)}</span>
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-[var(--aras-space-2xs)]">
+              <span className="flex flex-wrap items-center justify-between gap-[var(--aras-space-xs)]">
+                <span className={cn('text-small font-semibold text-fg', onSelect && 'group-hover:underline')}>{e.title}</span>
+                <span className={cn('rounded-pill px-[var(--aras-space-xs)] text-caption text-fg', EVENT_TINT[e.type])}>
+                  {e.type}
+                </span>
               </span>
-            </div>
-            <p className="text-caption text-fg-secondary">
-              <span className="sr-only">{dateLong.format(e.start)}, </span>
-              {time.format(e.start)} – {time.format(e.end)}
-              {e.seats !== undefined && ` · ${e.seats} registered`}
-            </p>
-          </div>
-        </li>
-      ))}
+              <span className="text-caption text-fg-secondary">
+                <span className="sr-only">{dateLong.format(e.start)}, </span>
+                {time.format(e.start)} – {time.format(e.end)}
+                {e.seats !== undefined && ` · ${e.seats} registered`}
+              </span>
+            </span>
+          </>
+        );
+        return (
+          <li key={e.title} className="py-[var(--aras-space-2xs)] first:pt-0 last:pb-0">
+            {onSelect ? (
+              <button
+                type="button"
+                onClick={() => onSelect(e)}
+                className="group flex w-full gap-[var(--aras-space-md)] rounded-control p-[var(--aras-space-xs)] text-left hover:bg-surface-sunken focus-visible:outline-2 focus-visible:outline-focus"
+              >
+                {body}
+              </button>
+            ) : (
+              <div className="flex gap-[var(--aras-space-md)] p-[var(--aras-space-xs)]">{body}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -186,30 +203,41 @@ const weekdayLong = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'nu
 /** Stacked columns, one per day. Grows to fill the card; the text version is for screen readers. */
 function DailyHours({ hours }: { hours: { label: string; hours: number }[] }) {
   const days = dailyLearningHours(hours);
-  const max = Math.max(...days.map((d) => d.parts.reduce((a, b) => a + b, 0)), 0.1);
+  const sums = days.map((d) => d.parts.reduce((a, b) => a + b, 0));
+  const max = Math.max(...sums, 0.1);
   return (
-    <figure className="flex min-h-36 flex-1 flex-col gap-[var(--aras-space-xs)] border-t border-border pt-[var(--aras-space-md)]">
+    <figure className="flex min-h-40 flex-1 flex-col gap-[var(--aras-space-xs)] border-t border-border pt-[var(--aras-space-md)]">
       <figcaption className="text-caption text-fg-secondary">
-        By day
+        Hours per day
         <span className="sr-only">
-          : {days.map((d) => `${weekdayLong.format(d.date)} ${formatHours(d.parts.reduce((a, b) => a + b, 0))}`).join(', ')}
+          : {days.map((d, i) => `${weekdayLong.format(d.date)} ${formatHours(sums[i]!)}`).join(', ')}
         </span>
       </figcaption>
       <div aria-hidden="true" className="flex flex-1 items-stretch justify-between gap-[var(--aras-space-xs)]">
-        {days.map((d) => {
-          const sum = d.parts.reduce((a, b) => a + b, 0);
+        {days.map((d, i) => {
+          const sum = sums[i]!;
+          const h = (sum / max) * 80;
           return (
             <div key={d.date.toISOString()} className="flex flex-1 flex-col items-center gap-1">
-              <div className="flex w-full max-w-8 flex-1 flex-col justify-end">
-                <div
-                  className="flex flex-col-reverse gap-px overflow-hidden rounded-t-control"
-                  style={{ height: `${(sum / max) * 100}%` }}
+              <div className="relative w-full max-w-9 flex-1">
+                <span
+                  className="absolute inset-x-0 mb-1 text-center text-caption font-semibold tabular-nums text-fg"
+                  style={{ bottom: `${h}%` }}
                 >
-                  {d.parts.map((v, i) =>
-                    v > 0 ? <span key={i} className={BG[HOUR_COLORS[i % 3]!]} style={{ flexGrow: v }} /> : null,
-                  )}
-                </div>
-                {sum === 0 && <span className="h-0.5 rounded-pill bg-chart-track" />}
+                  {sum > 0 ? sum.toFixed(1) : '0'}
+                </span>
+                {sum > 0 ? (
+                  <span
+                    className="absolute inset-x-0 bottom-0 flex flex-col-reverse gap-px overflow-hidden rounded-t-control"
+                    style={{ height: `${h}%` }}
+                  >
+                    {d.parts.map((v, j) =>
+                      v > 0 ? <span key={j} className={BG[HOUR_COLORS[j % 3]!]} style={{ flexGrow: v }} /> : null,
+                    )}
+                  </span>
+                ) : (
+                  <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-pill bg-chart-track" />
+                )}
               </div>
               <span className="text-caption text-fg-secondary">{weekday.format(d.date)}</span>
             </div>
@@ -223,9 +251,18 @@ function DailyHours({ hours }: { hours: { label: string; hours: number }[] }) {
 /** Heading above a group of cards, e.g. "My learning" or "My team". Same place and style on every role dashboard. */
 export function SectionHeading({ title, description }: { title: string; description?: string }) {
   return (
-    <div className="flex flex-col gap-[var(--aras-space-2xs)] pt-[var(--aras-space-xs)]">
-      <h2 className="text-h3 text-fg">{title}</h2>
+    <div className="flex flex-col gap-0.5 pt-[var(--aras-space-sm)]">
+      <h2 className="text-small font-semibold tracking-wide text-fg-secondary uppercase">{title}</h2>
       {description && <p className="text-small text-fg-secondary">{description}</p>}
     </div>
+  );
+}
+
+/** Thin bar inside a tile or row. The number beside it carries the value. */
+export function Bar({ value, color }: { value: number; color: SeriesColor }) {
+  return (
+    <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-pill bg-chart-track">
+      <span className={cn('block h-full rounded-pill', BG[color])} style={{ width: `${Math.max(value, 2)}%` }} />
+    </span>
   );
 }

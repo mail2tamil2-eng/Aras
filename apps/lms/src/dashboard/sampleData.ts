@@ -129,16 +129,24 @@ export const EVENTS: LearningEvent[] = [
 // ---- Learner -----------------------------------------------------------------
 
 export const LEARNER = {
-  resume: { title: 'Data privacy essentials', category: 'Compliance', progress: 10, lessonsLeft: 9 },
+  resume: {
+    title: 'Data privacy essentials',
+    category: 'Compliance',
+    lessons: 10,
+    done: 1,
+    nextLesson: 'Spotting personal data',
+    nextLessonMinutes: 12,
+    daysLeft: 12,
+  },
   progress: [
     { label: 'E-learning courses', done: 21, assigned: 140 },
     { label: 'Classroom training', done: 4, assigned: 27 },
     { label: 'Virtual training', done: 17, assigned: 104 },
   ],
   dueSoon: [
-    { title: 'Advanced security protocols', progress: 45, daysLeft: 6 },
-    { title: 'Data privacy compliance', progress: 45, daysLeft: 5 },
-    { title: 'Network infrastructure basics', progress: 65, daysLeft: 4 },
+    { title: 'Network infrastructure basics', category: 'IT', lessons: 20, done: 13, daysLeft: 4 },
+    { title: 'Data privacy compliance', category: 'Compliance', lessons: 11, done: 5, daysLeft: 5 },
+    { title: 'Advanced security protocols', category: 'Security', lessons: 11, done: 5, daysLeft: 6 },
   ],
   hours: [
     { label: 'E-learning', hours: 3.5 },
@@ -155,6 +163,12 @@ export const LEARNER = {
     { name: 'Karthik Ravi', points: 910 },
   ],
   certificates: 7,
+  /** Days ago each certificate was earned. */
+  recentCertificates: [
+    { title: 'Facilitation skills', category: 'Training delivery', earned: -12 },
+    { title: 'Workplace safety basics', category: 'Compliance', earned: -27 },
+    { title: 'Coaching conversations', category: 'Leadership', earned: -43 },
+  ],
 };
 
 // ---- Trainer -----------------------------------------------------------------

@@ -1,10 +1,9 @@
-import { ArrowRightIcon, Avatar, FileIcon, cn } from '@tamilarasan/aras-ui';
+import { ArrowRightIcon, Avatar, FileIcon, UsersIcon, cn } from '@tamilarasan/aras-ui';
 import { EmptyState, PageHeader } from '@tamilarasan/aras-patterns';
 import { CURRENT_USER, useTrainingStore } from '../training/store';
 import { Donut } from './charts';
-import { Bar, ProgressTiles } from './learnerWidgets';
-import { MyLearningGrid } from './MyLearningGrid';
-import { CardSkeletons, DashCard, SectionHeading } from './parts';
+import { MyLearningGrid, ProgressTiles, RoleStrip, learningSummary } from './myLearning';
+import { Bar, CardSkeletons, DashCard, SectionHeading } from './parts';
 import { TEAM } from './sampleData';
 import { pct, useDashboardLoad } from './store';
 
@@ -23,7 +22,7 @@ export function ManagerDashboardPage() {
   const header = (
     <PageHeader
       title={`Welcome back, ${firstName}`}
-      description="Your own learning, then how your team is doing."
+      description={learningSummary()}
       breadcrumbs={[{ label: 'My team' }, { label: 'Manager dashboard' }]}
       actions={state === 'ready' ? <ProgressTiles /> : undefined}
     />
@@ -60,10 +59,22 @@ export function ManagerDashboardPage() {
   return (
     <>
       {header}
+      <RoleStrip
+        icon={<UsersIcon />}
+        label="Your team"
+        items={[
+          { value: `${pct(done, assigned)}%`, label: 'of team courses done' },
+          { value: behind, label: behind === 1 ? 'person behind' : 'people behind', tone: behind > 0 ? 'danger' : 'default' },
+          { value: toReview, label: toReview === 1 ? 'request to review' : 'requests to review' },
+        ]}
+        href="#my-team"
+        linkLabel="See my team"
+      />
       <SectionHeading title="My learning" />
       <MyLearningGrid />
 
-      <SectionHeading title="My team" description={`${TEAM.length} people report to you`} />
+      <span id="my-team" className="block scroll-mt-20" />
+      <SectionHeading title="My team" />
       <div className="grid grid-cols-1 gap-[var(--aras-space-md)] md:grid-cols-2 xl:grid-cols-3">
         <DashCard title="Team progress" description={`${TEAM.length} people · ${assigned} assigned courses`}>
           <Donut
